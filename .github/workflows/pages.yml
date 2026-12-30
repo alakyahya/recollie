@@ -1,0 +1,30 @@
+# Puts the example with invented data on GitHub Pages. Runs only when somebody starts it, or with a release.
+# Once: Settings > Pages > Source: GitHub Actions.
+name: Example
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages }
+jobs:
+  example:
+    runs-on: windows-latest
+    environment: { name: github-pages, url: '${{ steps.shown.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python -m pip install -r requirements.lock.txt -r requirements-media.txt
+      - run: npx --yes pnpm@11 install --frozen-lockfile
+      - run: npx --yes pnpm@11 build
+      - run: python demo/make.py
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: release/demo }
+      - id: shown
+        uses: actions/deploy-pages@v4

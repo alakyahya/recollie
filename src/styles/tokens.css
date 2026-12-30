@@ -1,0 +1,146 @@
+/* Recollie design tokens.
+   One green, the meadow of the logo, feeds every tone of the light theme; the dark one is plain grey, with the green for what is chosen; amber marks the one thing that is offered to do next.
+   Colour otherwise encodes provenance: each agent keeps one hue everywhere it appears. */
+
+@font-face { font-family: 'Schibsted Grotesk'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url('/assets/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Schibsted Grotesk'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url('/assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/assets/fonts/newsreader-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/assets/fonts/newsreader-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: swap;
+  src: url('/assets/fonts/newsreader-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('/assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+@layer reset, tokens, base, layout, components, screens, utilities;
+
+@layer tokens {
+  :root {
+    --dh: 156; --dc: .16; --dl: .73;
+    --fill: oklch(var(--dl) var(--dc) var(--dh));
+    --fill-deep: oklch(calc(var(--dl) - .09) var(--dc) var(--dh));
+    --on-fill: oklch(.19 .045 var(--dh));
+    --fill-soft: oklch(.9 .07 var(--dh));
+    --amber: #ffb05c;
+
+    --font-ui: 'Schibsted Grotesk', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    --font-read: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+
+    --t-micro: 12px;
+    --t-xs: 13px;
+    --t-sm: 14px;
+    --t-base: 15px;
+    --t-md: 16.5px;
+    --t-lg: 20px;
+    --t-xl: 25px;
+    --t-2xl: 40px;
+    --t-3xl: 56px;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 56px;
+    --r-xs: 2px; --r-sm: 3px; --r: 3px; --r-lg: 4px;
+    --gutter: clamp(16px, 3vw, 44px);
+    --inspector: 480px;
+    --row: 46px;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+
+    --on-stamp: var(--canvas);
+    --muted-soft: var(--surface-2);
+    --a-self: var(--stamp);
+
+    --canvas: oklch(.967 calc(var(--dc) * .075) var(--dh));
+    --surface: #fff;
+    --surface-2: oklch(.925 calc(var(--dc) * .13) var(--dh));
+    --surface-3: oklch(.88 calc(var(--dc) * .17) var(--dh));
+    --hover: oklch(.2 .04 var(--dh) / .055);
+    --selected: oklch(.2 .04 var(--dh) / .1);
+    --line: oklch(.2 .04 var(--dh) / .16);
+    --line-strong: oklch(.2 .04 var(--dh) / .36);
+    --ink: oklch(.2 calc(var(--dc) * .2) var(--dh));
+    --ink-2: oklch(.37 calc(var(--dc) * .22) var(--dh));
+    --ink-3: oklch(.46 calc(var(--dc) * .22) var(--dh));
+    --ink-4: oklch(.66 calc(var(--dc) * .2) var(--dh));
+    --stamp: oklch(.42 calc(var(--dc) * .75) var(--dh));
+    --stamp-soft: oklch(.88 calc(var(--dc) * .4) var(--dh));
+    --ok: #0f6e48; --ok-soft: #0f6e4820; --warn: #87530a; --warn-soft: #a8690f24; --risk: #b22a1e; --risk-soft: #b22a1e1c; --info: #1f55a0; --info-soft: #1f55a01c;
+    --a-claude: #b8541c; --a-codex: #0a7a5b; --a-hermes: #a22f7c; --a-antigravity: #2459c2; --a-ollama: #525a66; --a-gemini: #147a8f; --a-cursor: #6b4fc0; --a-copilot: #0b6fa8; --a-opencode: #7a6410; --a-other: #6f747d;
+    --shadow-pop: 0 24px 60px -20px oklch(.2 .04 var(--dh) / .45), 0 0 0 1px oklch(.2 .04 var(--dh) / .14);
+    --scrim: oklch(.2 .04 var(--dh) / .45);
+    /* The green side, the dark card that carries the main thing of a page, the soft card and the card that asks. */
+    --side: var(--fill); --on-side: var(--on-fill); --side-field: var(--fill-soft); --on-side-field: var(--on-fill); --side-on: var(--on-fill); --on-side-on: #fff; --side-hover: oklch(.19 .045 var(--dh) / .1);
+    --card: var(--on-fill); --on-card: #fff; --on-card-2: var(--fill-soft); --card-line: oklch(1 0 0 / .22); --card-mark: var(--fill);
+    --soft: var(--fill-soft); --on-soft: var(--on-fill);
+    --ask: #ffe3bd; --on-ask: var(--on-fill);
+    --edge: var(--on-fill);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+    --canvas: #141414;
+    --surface: #212121;
+    --surface-2: #232323;
+    --surface-3: #333;
+    --hover: rgba(255, 255, 255, .06);
+    --selected: rgba(255, 255, 255, .12);
+    --line: rgba(255, 255, 255, .13);
+    --line-strong: rgba(255, 255, 255, .34);
+    --ink: #f2f2f2;
+    --ink-2: #c6c6c6;
+    --ink-3: #a0a0a0;
+    --ink-4: #6c6c6c;
+    --stamp: oklch(.82 calc(var(--dc) * .75) var(--dh));
+    --stamp-soft: oklch(.34 calc(var(--dc) * .4) var(--dh));
+    --ok: #5fd39c; --ok-soft: #5fd39c26; --warn: #edb45c; --warn-soft: #edb45c26; --risk: #ff8c7d; --risk-soft: #ff8c7d26; --info: #8bb6f7; --info-soft: #8bb6f726;
+    --a-claude: #f2a070; --a-codex: #57d1aa; --a-hermes: #ea8bc9; --a-antigravity: #86aef8; --a-ollama: #aab1bc; --a-gemini: #6fcfe0; --a-cursor: #b9a5f7; --a-copilot: #74c3f0; --a-opencode: #d9c169; --a-other: #a2a7b0;
+    --shadow-pop: 0 26px 60px -18px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .14);
+    --scrim: rgba(0, 0, 0, .65);
+    --side: #1c1c1c; --on-side: #ececec; --side-field: #2d2d2d; --on-side-field: #fff; --side-on: var(--fill); --on-side-on: var(--on-fill); --side-hover: rgba(255, 255, 255, .08);
+    --card: #242424; --on-card: #fff; --on-card-2: #c9c9c9; --card-line: rgba(255, 255, 255, .16); --card-mark: oklch(.8 .15 var(--dh));
+    --soft: #2b2b2b; --on-soft: #f2f2f2;
+    --ask: #3a2f21; --on-ask: #fff2df;
+    --edge: #d4d4d4;
+    color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --canvas: #141414;
+    --surface: #212121;
+    --surface-2: #232323;
+    --surface-3: #333;
+    --hover: rgba(255, 255, 255, .06);
+    --selected: rgba(255, 255, 255, .12);
+    --line: rgba(255, 255, 255, .13);
+    --line-strong: rgba(255, 255, 255, .34);
+    --ink: #f2f2f2;
+    --ink-2: #c6c6c6;
+    --ink-3: #a0a0a0;
+    --ink-4: #6c6c6c;
+    --stamp: oklch(.82 calc(var(--dc) * .75) var(--dh));
+    --stamp-soft: oklch(.34 calc(var(--dc) * .4) var(--dh));
+    --ok: #5fd39c; --ok-soft: #5fd39c26; --warn: #edb45c; --warn-soft: #edb45c26; --risk: #ff8c7d; --risk-soft: #ff8c7d26; --info: #8bb6f7; --info-soft: #8bb6f726;
+    --a-claude: #f2a070; --a-codex: #57d1aa; --a-hermes: #ea8bc9; --a-antigravity: #86aef8; --a-ollama: #aab1bc; --a-gemini: #6fcfe0; --a-cursor: #b9a5f7; --a-copilot: #74c3f0; --a-opencode: #d9c169; --a-other: #a2a7b0;
+    --shadow-pop: 0 26px 60px -18px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .14);
+    --scrim: rgba(0, 0, 0, .65);
+    --side: #1c1c1c; --on-side: #ececec; --side-field: #2d2d2d; --on-side-field: #fff; --side-on: var(--fill); --on-side-on: var(--on-fill); --side-hover: rgba(255, 255, 255, .08);
+    --card: #242424; --on-card: #fff; --on-card-2: #c9c9c9; --card-line: rgba(255, 255, 255, .16); --card-mark: oklch(.8 .15 var(--dh));
+    --soft: #2b2b2b; --on-soft: #f2f2f2;
+    --ask: #3a2f21; --on-ask: #fff2df;
+    --edge: #d4d4d4;
+    color-scheme: dark;
+  }
+  :root[data-density="compact"] { --row: 36px; }
+}

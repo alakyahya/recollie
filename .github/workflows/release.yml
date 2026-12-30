@@ -1,0 +1,21 @@
+# A tag such as v3.0.0 becomes a release with recollie.zip, recollie.tar.gz and the two installers. Nothing runs without a tag.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx --yes pnpm@11 install --frozen-lockfile
+      - run: npx --yes pnpm@11 build
+      - run: python scripts/package.py
+      - run: gh release create $env:GITHUB_REF_NAME release/recollie.zip release/recollie.tar.gz install.ps1 install.sh --title $env:GITHUB_REF_NAME --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }

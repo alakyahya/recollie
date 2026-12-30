@@ -1,0 +1,1 @@
+"""Recollie local memory service."""

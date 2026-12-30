@@ -1,0 +1,36 @@
+# Tries what a new install does on all three systems, and runs the tests.
+name: Test
+on:
+  push:
+    branches: [main, public]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Agents to be found
+        shell: bash
+        run: mkdir -p "$HOME/.claude/projects" "$HOME/.codex" "$HOME/.cursor"
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        run: ./install.ps1 -Yes -Agents all -Language en
+      - name: Install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: sh ./install.sh --yes --agents all --language en
+      - name: Check, tests, stop
+        shell: bash
+        run: |
+          python=.venv/bin/python; [ -x "$python" ] || python=.venv/Scripts/python.exe
+          "$python" scripts/setup.py --check
+          "$python" scripts/setup.py --uninstall
+          RECOLLIE_HOME="$RUNNER_TEMP/home" "$python" -m unittest discover -s tests -t .

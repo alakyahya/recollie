@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Recollie</title>
+  <style>
+    :root { --bg: #f3f4f1; --surface: #fff; --ink: #16171b; --ink-2: #474a52; --line: #dfe1dc; --stamp: #12b76a; --on-stamp: #10201a;
+      font-family: 'Schibsted Grotesk', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #111215; --surface: #18191d; --ink: #ecedf0; --ink-2: #b0b3bb; --line: #2a2c32;  } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink); }
+    main { width: min(100%, 460px); display: grid; gap: 18px; }
+    p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+    a.open { justify-self: start; padding: 11px 18px; border-radius: 6px; background: var(--stamp); color: var(--on-stamp); font-weight: 650; text-decoration: none; }
+    a.open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    small { color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 14px; line-height: 1.6; }
+    code { font-family: Consolas, ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-on-dark.svg"><img src="assets/logo.svg" alt="Recollie" width="300"></picture>
+    <p>Your conversations with AI agents, your decisions, projects and days, in one place.</p>
+    <a class="open" href="http://127.0.0.1:8790/">Open Recollie</a>
+    <small>If it does not open, run <code>start.bat</code> in this folder. This page is only a link to it.</small>
+  </main>
+</body>
+</html>

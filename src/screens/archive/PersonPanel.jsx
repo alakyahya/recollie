@@ -1,0 +1,54 @@
+import { say } from '../../lib/lang.js';
+import React, { useEffect, useState } from 'react';
+import { Archive } from 'lucide-react';
+import { patch, del } from '../../lib/api.js';
+import { useQuery } from '../../lib/store.js';
+import { address, at } from '../../lib/data.js';
+import { Field, Button, Skeleton, ErrorNotice, useToast, ConfirmButton, When } from '../../ui/index.jsx';
+import { closePanel } from '../../shell/ui-state.js';
+
+export function PersonPanel({ id }) {
+  const toast = useToast();
+  const { data: person, error, loading, reload } = useQuery(at.person(id));
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (person) setForm({ title: person.title, body: person.body || '', relationship: person.relationship || '', contact: person.contact || '', aliases: (person.aliases || []).join(', ') });
+  }, [person?.revision]); // eslint-disable-line
+  if (loading || !form) return error ? <ErrorNotice error={error} onRetry={reload} /> : <Skeleton rows={4} />;
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await patch(at.person(id), { title: form.title, body: form.body, expectedRevision: person.revision,
+        properties: { relationship: form.relationship, contact: form.contact, aliases: form.aliases.split(',').map((a) => a.trim()).filter(Boolean) } });
+      toast(say('Person updated'));
+    } catch (err) { toast(err.message, { tone: 'error' }); } finally { setBusy(false); }
+  }
+  async function archive() {
+    try {
+      await del(address(at.person(id), { expectedRevision: person.revision }));
+      closePanel();
+      toast(say('Person archived'));
+    } catch (err) { toast(err.message, { tone: 'error' }); }
+  }
+  return (
+    <form onSubmit={save} style={{ display: 'grid', gap: 16 }}>
+      <div className="person-head">
+        <div><h2 style={{ fontSize: 'var(--t-xl)' }}>{person.title}</h2><When value={person.updatedAt} prefix={say('Updated') + ' '} /></div>
+      </div>
+      <Field label={say('Name')}><input className="input" id="person-name" value={form.title} onChange={set('title')} required /></Field>
+      <div className="form-grid">
+        <Field label={say('Relationship')}><input className="input" id="person-rel" value={form.relationship} onChange={set('relationship')} /></Field>
+        <Field label={say('Contact')}><input className="input" id="person-contact" value={form.contact} onChange={set('contact')} /></Field>
+      </div>
+      <Field label={say('Other names')} hint={say('Separate them with commas; a conversation that uses one of them matches.')}><input className="input" id="person-aliases" value={form.aliases} onChange={set('aliases')} /></Field>
+      <Field label={say('Notes')}><textarea className="textarea" id="person-body" value={form.body} onChange={set('body')} rows={6} /></Field>
+      <div className="form-actions" style={{ justifyContent: 'space-between' }}>
+        <ConfirmButton size="sm" icon={Archive} confirmLabel={say('Archive it?')} onConfirm={archive}>{say('Archive it')}</ConfirmButton>
+        <Button variant="primary" type="submit" busy={busy}>{say('Save')}</Button>
+      </div>
+    </form>
+  );
+}
