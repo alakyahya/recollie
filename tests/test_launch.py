@@ -161,7 +161,7 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(self.log().count('dolu'), 3)  # what it said last stands below each
         (text, ending), = told  # one message, and start.bat works while it is open
         self.assertIsNone(ending)
-        self.assertIn(str(self.root / 'data' / 'service.log'), text)
+        self.assertIn(str(self.root.resolve() / 'data' / 'service.log'), text)
 
     def test_a_start_that_fails_counts_as_a_death(self):
         started, told = self.guard('', PAUSES=(0,), start=Mock(side_effect=[OSError(22, 'no memory left')] * 2))
