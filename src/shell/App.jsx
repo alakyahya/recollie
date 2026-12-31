@@ -181,7 +181,7 @@ function Shell() {
 
   return (
     <div className={`app ${panel ? 'with-inspector' : ''} ${first ? 'first' : ''}`}>
-      {globalThis.EXAMPLE && <p className="example">{say('An example with invented data. Look around, nothing can break.')} <a href="https://github.com/alakyahya/recollie">{say('Get Recollie')}</a></p>}
+      {globalThis.EXAMPLE && <p className="example">{say('An example with invented data. Look around, nothing can break.')} <a href="https://github.com/alakyahya/recollie">{say('Get Recollie')}</a> · {globalThis.LANGUAGE?.code === 'tr' ? <a href="../?lang=en">English</a> : <a href="tr/">Türkçe</a>}</p>}
       <a className="sr-only" href="#main">{say('Skip to the content')}</a>
       {!first && <Side path={location.path} />}
       <main className="main" id="main"><ErrorBoundary resetKey={location.path}>{resolve(location.path)}</ErrorBoundary></main>

@@ -1,5 +1,5 @@
-// Makes the moving pictures of the README in assets/readme: the banner, and the interface with the invented data of the example.
-//   pnpm build && python demo/make.py && node demo/readme.mjs [banner memory search history]
+// Makes the moving pictures of both READMEs in assets/readme: the banner, and the interface with the invented data of the example.
+//   pnpm build && python demo/make.py && node demo/readme.mjs [banner memory search history memory.tr search.tr history.tr]
 // Needs Node 22, Chrome (or CHROME=<path>) and ffmpeg. Nothing of this computer is shown.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -70,11 +70,12 @@ async function banner(language, port) {
 
 /** Films the interface while `story` uses it, with a pointer that can be seen. */
 async function film(name, hash, port, story) {
+  const place = name.endsWith('.tr') ? 'tr/' : '';
   const page = await browser(1280, 800, port);
-  await page.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/release/demo/index.html${hash}` });
+  await page.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/release/demo/${place}index.html${hash}` });
   await sleep(2500);
   await page.run(`(() => {
-    const left = [...document.querySelectorAll('body *')].filter((el) => /^An example with invented data/.test(el.textContent) && !el.querySelector('nav, main')); left.forEach((el) => el.remove());
+    document.querySelector('.example').remove();
     const style = document.createElement('style'); style.textContent = '#pointer{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;transition:transform .55s cubic-bezier(.3,.1,.2,1)}#pointer svg{transition:transform .12s}#pointer.down svg{transform:scale(.8)}'; document.head.append(style);
     const pointer = document.createElement('div'); pointer.id = 'pointer'; pointer.style.transform = 'translate(700px,560px)';
     pointer.innerHTML = '<svg width="26" height="30" viewBox="0 0 26 30"><path d="M3 2l19 15-9 1.500 5 8.500-4.500 2.500-5-8.700L3 27z" fill="#10201a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'; document.body.append(pointer); })()`);
@@ -112,24 +113,35 @@ async function film(name, hash, port, story) {
   gif(name, pictures);
 }
 
-const films = {
-  banner: async () => { await Promise.all([banner('en', 9341), banner('tr', 9342)]); },
-  memory: () => film('memory', '#/hafiza', 9343, async ({ click, wait }) => {
+// Days with a drawing in one month, whenever this runs: story.py has one 12, 10, 8, 6 and 4 days ago.
+const drawn = [12, 10, 8, 6, 4].map((ago) => { const day = new Date(); day.setDate(day.getDate() - ago); return day; });
+const inMonth = [drawn[0], drawn.at(-1)].map((one) => drawn.filter((day) => day.getMonth() === one.getMonth())).sort((a, b) => b.length - a.length)[0].slice(-3);
+const days = inMonth.map((day) => String(day.getDate())), month = `${inMonth[0].getFullYear()}-${String(inMonth[0].getMonth() + 1).padStart(2, '0')}`;
+
+/** The three films of the interface in one language. */
+const interfaceFilms = (end, port, words) => ({
+  [`memory${end}`]: () => film(`memory${end}`, '#/hafiza', port, async ({ click, wait }) => {
     await wait(900);
     await click(`all.find((el) => el.textContent.trim() === 'Codex')`); await wait(1500);
     await click(`all.find((el) => el.textContent.trim() === 'Claude')`); await wait(1200);
-    await click(`all.find((el) => /No letter is longer/.test(el.textContent))`); await wait(2600);
+    await click(`all.find((el) => el.textContent.includes('${words.record}'))`); await wait(2600);
   }),
-  search: () => film('search', '#/', 9344, async ({ click, type, wait }) => {
+  [`search${end}`]: () => film(`search${end}`, '#/', port + 1, async ({ click, type, wait }) => {
     await wait(900);
-    await click(`all.find((el) => /^Search everything/.test(el.textContent.trim()))`); await wait(500);
-    await type('account'); await wait(2600);
+    await click(`all.find((el) => el.textContent.trim().startsWith('${words.search}'))`); await wait(500);
+    await type(words.word); await wait(2600);
   }),
-  history: () => film('history', '#/takvim', 9345, async ({ click, wait }) => {
+  [`history${end}`]: () => film(`history${end}`, `#/takvim?ay=${month}`, port + 2, async ({ click, wait }) => {
     await wait(900);
-    for (const day of ['24', '26', '29']) { await click(`all.find((el) => el.textContent.trim() === '${day}')`); await wait(1100); }
-    await click(`all.find((el) => el.textContent.trim() === 'Open the day')`); await wait(4000);
+    for (const day of days) { await click(`all.find((el) => el.textContent.trim() === '${day}')`); await wait(1100); }
+    await click(`all.find((el) => el.textContent.trim() === '${words.open}')`); await wait(4000);
   }),
+});
+
+const films = {
+  banner: async () => { await Promise.all([banner('en', 9341), banner('tr', 9342)]); },
+  ...interfaceFilms('', 9343, { record: 'No letter is longer', search: 'Search everything', word: 'account', open: 'Open the day' }),
+  ...interfaceFilms('.tr', 9346, { record: 'Hiçbir mektup telefonda', search: 'Her yerde ara', word: 'üye', open: 'Günü aç' }),
 };
 mkdirSync(out, { recursive: true });
 const done = await Promise.allSettled(Object.entries(films).filter(([name]) => !wanted.length || wanted.includes(name)).map(([, make]) => make()));

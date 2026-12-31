@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://alakyahya.github.io/recollie/"><img src="assets/readme/banner.gif" width="100%" alt="Recollie. Tell Claude Code, Codex knows. One good dog for all your agents."></a>
+  <a href="https://alakyahya.github.io/recollie/?lang=en"><img src="assets/readme/banner.gif" width="100%" alt="Recollie. Tell Claude Code, Codex knows. One good dog for all your agents."></a>
 </p>
 
 <h3 align="center">
-  <a href="https://alakyahya.github.io/recollie/">Try the example</a> &nbsp;·&nbsp;
+  <a href="https://alakyahya.github.io/recollie/?lang=en">Try the example</a> &nbsp;·&nbsp;
   <a href="#install">Install</a> &nbsp;·&nbsp;
   <a href="https://github.com/alakyahya/recollie/releases/latest">Download</a> &nbsp;·&nbsp;
   <a href="README.md">Türkçe</a>
@@ -39,7 +39,7 @@ It is also a place for you: a searchable archive of everything you said to any a
 
 <p align="center"><img src="assets/readme/history.gif" width="100%" alt="The calendar: clicking on days with small drawings, then opening one of them"></p>
 
-<p align="center"><sub>The person and the projects in these pictures are invented. <a href="https://alakyahya.github.io/recollie/">Walk around in the same example</a>, nothing to install.</sub></p>
+<p align="center"><sub>The person and the projects in these pictures are invented. <a href="https://alakyahya.github.io/recollie/?lang=en">Walk around in the same example</a>, nothing to install.</sub></p>
 
 ## What it does
 

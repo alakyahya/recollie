@@ -12,14 +12,15 @@ try {
 } catch { /* storage is switched off */ }
 
 window.EXAMPLE = true;
-window.LANGUAGE = { code: 'en', locale: 'en-GB', timezone: undefined, words: {} };
+// Who reads Turkish gets the Turkish example, unless they chose the English one.
+if (root.lang === 'en' && !new URLSearchParams(location.search).has('lang') && /^tr\b/i.test(navigator.language)) location.replace(`tr/${location.hash}`);
 const fetched = window.fetch.bind(window);
 // Everything that comes after this script waits for the clock, so it is asked for at once and in a way that waits, too.
 const request = new XMLHttpRequest();
 request.open('GET', 'answers.json', false);
 request.send();
-const { made, timezone, answers } = JSON.parse(request.responseText);
-window.LANGUAGE.timezone = timezone;
+const { made, language, answers } = JSON.parse(request.responseText);
+window.LANGUAGE = language;
 
 const Real = Date, started = Real.now(), base = Real.parse(made);
 window.Date = class Date extends Real {
@@ -27,7 +28,7 @@ window.Date = class Date extends Real {
   static now() { return base + Real.now() - started; }
 };
 
-const lower = (text) => String(text || '').toLowerCase();
+const lower = (text) => String(text || '').toLocaleLowerCase(language.code);
 const records = answers['/api/v3/records?limit=1000'].items;
 const talks = answers['/api/conversation-list?limit=200'].items;
 const projects = answers['/api/v2/projects'].items;
@@ -75,16 +76,18 @@ function answer(address) {
   return ['/api/file-catalog', '/api/v3/triage', '/api/v3/sources'].includes(path) ? answers[Object.keys(answers).find((known) => known.startsWith(path + '?'))] : undefined;
 }
 
-const NOTHING = 'This is an example, so nothing is saved. In your own Recollie this works.';
+const TURKISH = language.code === 'tr';
+const NOTHING = TURKISH ? 'Bu bir örnek, o yüzden hiçbir şey kaydedilmez. Kendi Recollie’nde çalışır.' : 'This is an example, so nothing is saved. In your own Recollie this works.';
+const MISSING = TURKISH ? 'Bu, örnekte yok.' : 'This does not stand in the example.';
 const reply = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 window.fetch = async (address, options = {}) => {
   const where = String(address?.url || address);
   if (!where.startsWith('/api/')) return fetched(address, options);
   if ((options.method || 'GET') !== 'GET') return reply({ detail: NOTHING }, 403);
-  if (!where.startsWith('/api/answers?')) { const data = answer(where); return data ? reply(data) : reply({ detail: 'This does not stand in the example.' }, 404); }
+  if (!where.startsWith('/api/answers?')) { const data = answer(where); return data ? reply(data) : reply({ detail: MISSING }, 404); }
   const lines = new URL(where, 'http://example').searchParams.getAll('for').map((one) => {
     const name = one.split('#')[0], data = answer(name);
-    return JSON.stringify(data ? { address: name, etag: 'example', built: {}, data } : { address: name, error: { detail: 'This does not stand in the example.' }, status: 404 });
+    return JSON.stringify(data ? { address: name, etag: 'example', built: {}, data } : { address: name, error: { detail: MISSING }, status: 404 });
   });
   return reply(lines.join('\n') + '\n');
 };

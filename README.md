@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://alakyahya.github.io/recollie/"><img src="assets/readme/banner.tr.gif" width="100%" alt="Recollie. Claude Code’a söyle, Codex bilsin. Bütün ajanlarına tek sadık dost."></a>
+  <a href="https://alakyahya.github.io/recollie/tr/"><img src="assets/readme/banner.tr.gif" width="100%" alt="Recollie. Claude Code’a söyle, Codex bilsin. Bütün ajanlarına tek sadık dost."></a>
 </p>
 
 <h3 align="center">
-  <a href="https://alakyahya.github.io/recollie/">Örneği dene</a> &nbsp;·&nbsp;
+  <a href="https://alakyahya.github.io/recollie/tr/">Örneği dene</a> &nbsp;·&nbsp;
   <a href="#kurulum">Kur</a> &nbsp;·&nbsp;
   <a href="https://github.com/alakyahya/recollie/releases/latest">İndir</a> &nbsp;·&nbsp;
   <a href="README.en.md">English</a>
@@ -29,17 +29,17 @@ Sana da bir yer açar: ajanlara söylediğin her şeyin aranabilir arşivi, her 
 
 **Her ajanın gözünden bak.** Codex'e ne verildi, Claude neyi henüz bilmiyor, bu kayıt hangi mesajdan çıktı? Yanlış olanı düzelt ya da hepsine birden bir şey öğret.
 
-<p align="center"><img src="assets/readme/memory.gif" width="100%" alt="Hafıza sayfası: Codex ve Claude seçilince her birine ne verildiği görünüyor, kayıt çıktığı cümleyle açılıyor"></p>
+<p align="center"><img src="assets/readme/memory.tr.gif" width="100%" alt="Hafıza sayfası: Codex ve Claude seçilince her birine ne verildiği görünüyor, kayıt çıktığı cümleyle açılıyor"></p>
 
 **Yeniden bul.** Hangi ajana söylemiş olursan ol, tek arama kararlara, konuşmalara, projelere, işlere ve dosyalara bakar.
 
-<p align="center"><img src="assets/readme/search.gif" width="100%" alt="Bir kelime yazınca karar, konuşma, proje ve iş birlikte bulunuyor"></p>
+<p align="center"><img src="assets/readme/search.tr.gif" width="100%" alt="Bir kelime yazınca karar, konuşma, proje ve iş birlikte bulunuyor"></p>
 
 **Her günün kendi çizimi olur.** Takvim o gün neyle uğraştığını ve bundan ne öğrenildiğini gösterir.
 
-<p align="center"><img src="assets/readme/history.gif" width="100%" alt="Takvim: küçük çizimli günlere tıklanıyor, sonra biri açılıyor"></p>
+<p align="center"><img src="assets/readme/history.tr.gif" width="100%" alt="Takvim: küçük çizimli günlere tıklanıyor, sonra biri açılıyor"></p>
 
-<p align="center"><sub>Görüntülerdeki kişi ve projeler uydurmadır. <a href="https://alakyahya.github.io/recollie/">Aynı örnekte sen de dolaşabilirsin</a>; kurulum gerekmez, İngilizcedir. Arayüzün kendisi Türkçe de gelir.</sub></p>
+<p align="center"><sub>Görüntülerdeki kişi ve projeler uydurmadır. <a href="https://alakyahya.github.io/recollie/tr/">Aynı örnekte sen de dolaşabilirsin</a>; kurulum gerekmez.</sub></p>
 
 ## Ne yapar
 

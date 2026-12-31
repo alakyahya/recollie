@@ -1,10 +1,12 @@
 """Makes release/demo: the interface with an invented person's memory, as plain files that any web server can show, GitHub Pages too.
+The English one stands at the top, the Turkish one in tr/.
 
     pnpm build && python demo/make.py
 
-The story (story.py) goes through a real copy of Recollie in a temporary folder with a home of its own, and every answer the pages ask
+The story (story.py, story_tr.py) goes through a real copy of Recollie in a temporary folder with a home of its own, and every answer the pages ask
 for is written down. Nothing of this computer is read. page.js gives these answers back in the browser.
 """
+import importlib
 import json
 import os
 import re
@@ -23,11 +25,12 @@ def answers(app, home):
     """Runs inside the copy: puts the story in and returns what its pages answer."""
     sys.path[:0] = [str(app), str(app / 'demo')]
     import drawings
-    import story
+    import story as english
     from fastapi.testclient import TestClient
-    from backend import calendar_index, core, day_art, file_catalog, project_covers, server
+    from backend import calendar_index, core, day_art, file_catalog, lang, project_covers, server
     from backend.core import TZ
     from backend.sources import conversation, turn
+    story = importlib.import_module('story_tr') if lang.current() == 'tr' else english
 
     real, moment = core.now, [None]
     for module in list(sys.modules.values()):
@@ -88,15 +91,15 @@ def answers(app, home):
     for days, text, mood in story.JOURNAL:
         at(days, 16)
         day = (today - timedelta(days=days)).date().isoformat()
-        post('/api/v2/journal', {'title': f'Journal · {day}', 'body': text, 'properties': {'day': day, 'mood': mood}})
+        post('/api/v2/journal', {'title': lang.say('Journal · {day}', day=day), 'body': text, 'properties': {'day': day, 'mood': mood}})
     pictures = {}
-    for days, scene, title, caption in story.DRAWINGS:
+    for (days, scene, title, caption), (_, _, seed, _) in zip(story.DRAWINGS, english.DRAWINGS, strict=True):  # the same pictures in every language
         at(days, 23, 59)
         day = (today - timedelta(days=days)).date().isoformat()
-        pictures[day] = drawings.draw(scene, title)
+        pictures[day] = drawings.draw(scene, seed)
         day_art.set_status(day, 'ready', svg=pictures[day], title=title, caption=caption, plan='{}', models='example', error='')
         store.db.execute('update day_art set revision=1 where day=?', (day,))
-    for title, svg in (('Moth Atlas', (app / 'demo' / 'moth.svg').read_text(encoding='utf-8')), ('Paper Lanterns', drawings.draw('river', 'cover'))):
+    for title, svg in zip(story.PROJECTS, ((app / 'demo' / 'moth.svg').read_text(encoding='utf-8'), drawings.draw('river', 'cover'))):
         name = project_covers.keep(svg.encode('utf-8'), 'svg')
         project_covers.change(ids[title], kind='drawn', file=name)
         pictures[name[:-4]] = svg
@@ -145,12 +148,13 @@ def answers(app, home):
     kept['/api/day-art/status'].update(available=True, running=False, current=None, queue=[], last_error=None, auto=True, model='Claude')
     for one in kept['/api/v3/settings']['agents']:
         one['connected'] = one['installed'] and one['connects']
-    return kept, pictures, TZ.key
+    page = json.loads(lang.for_page(TZ.key).partition('=')[2])
+    return kept, pictures, page
 
 
 def inside(app, home):
-    kept, pictures, zone = answers(app, home)
-    text = json.dumps({'made': datetime.now(timezone.utc).isoformat(), 'timezone': zone, 'answers': kept}, ensure_ascii=False, separators=(',', ':'))
+    kept, pictures, language = answers(app, home)
+    text = json.dumps({'made': datetime.now(timezone.utc).isoformat(), 'language': language, 'answers': kept}, ensure_ascii=False, separators=(',', ':'))
     for place, shown in ((app, 'C:\\Recollie'), (home, 'C:\\Users\\robin')):
         for form in {str(place), os.path.realpath(place), str(place).replace('\\', '/')}:
             text = re.sub(re.escape(json.dumps(form, ensure_ascii=False)[1:-1]), lambda _: json.dumps(shown)[1:-1], text, flags=re.I)
@@ -165,9 +169,7 @@ def inside(app, home):
         (home / 'art' / f'{day}.svg').write_text(svg, encoding='utf-8')
 
 
-def main():
-    if not (ROOT / 'dist' / 'index.html').is_file():
-        sys.exit('dist/ is missing: run pnpm build first.')
+def make(language, target):
     sys.path.insert(0, str(ROOT / 'scripts'))
     # A time zone in which it is afternoon now, so that today has something in it whenever this runs.
     ahead = (HOUR - datetime.now(timezone.utc).hour + 11) % 24 - 11
@@ -179,23 +181,32 @@ def main():
         for name in ('.claude/projects', '.codex', '.copilot', 'AppData/Roaming/Cursor/User/globalStorage', '.config/Cursor/User/globalStorage'):
             (home / name).mkdir(parents=True)
         (app / 'data').mkdir()
-        (app / 'data' / 'settings.json').write_text(json.dumps({'language': 'en', 'timezone': zone, 'welcomed': True, 'agents': ['claude', 'codex', 'cursor', 'copilot'],
+        (app / 'data' / 'settings.json').write_text(json.dumps({'language': language, 'timezone': zone, 'welcomed': True, 'agents': ['claude', 'codex', 'cursor', 'copilot'],
                                                                 'ai': {job: {'provider': 'none', 'model': ''} for job in ('projects', 'steward', 'drawing')}}), encoding='utf-8')
         clean = {key: value for key, value in os.environ.items() if not key.startswith(('RECOLLIE_', 'GABIOS_', 'ANTHROPIC_'))}
         done = subprocess.run([sys.executable, str(app / 'demo' / 'make.py'), '--inside', str(app), str(home)], cwd=app, env={**clean, 'RECOLLIE_HOME': str(home), 'PYTHONUTF8': '1', 'DEMO_ROOT': str(ROOT)})
         if done.returncode:
             sys.exit(done.returncode)
-        target = ROOT / 'release' / 'demo'
-        shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(ROOT / 'dist' / 'assets', target / 'assets')
         shutil.copytree(home / 'art', target / 'art')
         shutil.copy2(home / 'answers.json', target)
     page = subprocess.run(['node', str(ROOT / 'demo' / 'page.mjs')], capture_output=True, encoding='utf-8', cwd=ROOT)
     assert page.returncode == 0, page.stderr
     html = (ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
     html = re.sub(r'(<link rel="icon"[^>]*>\s*)<script>.*?</script>', lambda m: m[1] + '<script>' + page.stdout.strip() + '</script>', html, count=1, flags=re.S)
-    html = html.replace('"/assets/', '"assets/').replace('<title>Recollie</title>', '<title>Recollie</title>\n<meta name="description" content="Look around in Recollie with example data: one memory for all your AI agents, on your own computer.">')
+    about = {'en': 'Look around in Recollie with example data: one memory for all your AI agents, on your own computer.',
+             'tr': 'Recollie’de örnek verilerle dolaş: bütün yapay zekâ ajanların için, kendi bilgisayarında tek hafıza.'}[language]
+    html = html.replace('"/assets/', '"assets/' if language == 'en' else '"../assets/').replace('<html lang="en">', f'<html lang="{language}">').replace('<title>Recollie</title>', f'<title>Recollie</title>\n<meta name="description" content="{about}">')
     (target / 'index.html').write_text(html, encoding='utf-8')
+
+
+def main():
+    if not (ROOT / 'dist' / 'index.html').is_file():
+        sys.exit('dist/ is missing: run pnpm build first.')
+    target = ROOT / 'release' / 'demo'
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(ROOT / 'dist' / 'assets', target / 'assets')
+    make('en', target)
+    make('tr', target / 'tr')
     (target / '.nojekyll').touch()
     for sheet in (target / 'assets').glob('*.css'):
         sheet.write_text(sheet.read_text(encoding='utf-8').replace('/assets/fonts/', 'fonts/'), encoding='utf-8')
