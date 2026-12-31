@@ -1,5 +1,6 @@
 """Taking conversations out, keeping folders out, going on in an agent, and the way to another computer. Isolated storage only."""
 import json
+import os
 import tempfile
 import unittest
 import zlib
@@ -94,11 +95,13 @@ class YoursTests(unittest.TestCase):
         self.assertIn('Bildirimleri dene', text)
         self.assertEqual(unwrapped(yours.command('claude', 'claude.exe', 'C:\\', text)[1]), '')
         script = yours.command('codex', 'codex.cmd', 'C:\\', text)[-1]
-        self.assertFalse(set('"%^!&|<>\n') & set(script))
+        if os.name == 'nt':  # there it goes through cmd.exe
+            self.assertFalse(set('"%^!&|<>\n') & set(script))
         started = []
-        with patch.dict(ai.PROVIDERS['claude'], find=lambda: 'claude.exe'), patch.object(ai.subprocess, 'Popen', lambda arguments, **o: started.append(arguments)):
+        with patch.dict(ai.PROVIDERS['claude'], find=lambda: 'claude.exe'), patch.object(ai, 'which', lambda name: name), \
+                patch.object(ai.subprocess, 'Popen', lambda arguments, **o: started.append(arguments)):
             self.assertEqual(self.api.post(f"/api/v3/projects/{project['id']}/continue", json={'agent': 'claude'}).status_code, 200)
-        self.assertEqual(started[0][0], 'claude.exe')
+        self.assertIn('claude.exe', started[0][0] if os.name == 'nt' else started[0][-1])  # elsewhere a terminal gets the whole line
         self.assertEqual(self.api.post(f"/api/v3/projects/{project['id']}/continue", json={'agent': 'nobody'}).status_code, 409)
 
     def test_backup_and_back(self):

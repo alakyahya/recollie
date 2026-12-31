@@ -322,7 +322,7 @@ def compact_if_sparse(path, minimum=50_000_000):
 
 
 # ---- the walk ---------------------------------------------------------------
-_links = (stat.IO_REPARSE_TAG_SYMLINK, stat.IO_REPARSE_TAG_MOUNT_POINT)
+_links = (0xA000000C, 0xA0000003)  # stat.IO_REPARSE_TAG_SYMLINK and _MOUNT_POINT, which Python has on Windows only
 
 
 def listing(path):
@@ -331,8 +331,14 @@ def listing(path):
     with os.scandir(path) as found:
         for entry in found:
             name, info = entry.name, entry.stat(follow_symlinks=False)
-            link = bool(info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT) and info.st_reparse_tag in _links
-            if info.st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY:
+            if os.name == 'nt':
+                link = bool(info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT) and info.st_reparse_tag in _links
+                folder = info.st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY
+            else:
+                link, folder = entry.is_symlink(), entry.is_dir()
+                if not (folder or link or stat.S_ISREG(info.st_mode)):
+                    continue  # a pipe or a socket: whoever opens it may wait for ever
+            if folder:
                 folders.append((name, link))
                 continue
             if link:

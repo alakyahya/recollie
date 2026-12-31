@@ -27,10 +27,19 @@ jobs:
       - name: Install (macOS, Linux)
         if: runner.os != 'Windows'
         run: sh ./install.sh --yes --agents all --language en
-      - name: Check, tests, stop
+      - name: Check and stop
         shell: bash
         run: |
           python=.venv/bin/python; [ -x "$python" ] || python=.venv/Scripts/python.exe
           "$python" scripts/setup.py --check
           "$python" scripts/setup.py --uninstall
+      - name: Tests
+        if: "!cancelled()"
+        shell: bash
+        run: |
+          python=.venv/bin/python; [ -x "$python" ] || python=.venv/Scripts/python.exe
           RECOLLIE_HOME="$RUNNER_TEMP/home" "$python" -m unittest discover -s tests -t .
+      - name: What the service said
+        if: failure()
+        shell: bash
+        run: tail -n 60 data/service.log data/native-fault.log || true

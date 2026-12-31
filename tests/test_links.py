@@ -124,13 +124,13 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(links.facts(conversation('Codex', 'x', turns, 'x'), turns, 0)['named'], '')
 
     def test_the_folders_around_a_conversation(self):
-        ws = WS.lower()
+        ws = WS.lower().replace('/', '\\')
         self.assertEqual(links.around(links.clean(WS + r'\Sites/Drafts\\Base ')), [ws + r'\sites\drafts\base', ws + r'\sites\drafts', ws + r'\sites'])
         for everywhere in (WS, str(links.HOME), TEMP + r'\tmp12', r'C:\Windows\System32', r'C:\Program Files (x86)\Tool', ''):
             self.assertEqual(links.around(links.clean(everywhere)), [], everywhere)
         slug = links.dashed(WS) + '-My-Game'
         self.assertEqual(links.around(links.clean(rf'{TEMP}\claude\{slug}\abc')), ['~my-game', '~my'])
-        own = str(links.HOME / 'AppData' / 'Roaming' / 'Claude' / 'scratch-workspaces' / 'a' / 'b' / 'scratch-2026-01-02-abc123').lower()
+        own = str(links.HOME / 'AppData' / 'Roaming' / 'Claude' / 'scratch-workspaces' / 'a' / 'b' / 'scratch-2026-01-02-abc123').lower().replace('/', '\\')
         self.assertEqual(links.around(own + '\\images'), [own])
 
     def test_what_was_started_belongs_where_its_starter_belongs(self):
@@ -165,7 +165,8 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(self.talk('two', file, file, WS + r'\Notes\b', WS + r'\Notes\c', **home), '')
         self.assertEqual(self.talk('rules', RULES, 'Tamam', **home), '')
         # Without a folder of its own a conversation was held where the first file is that the person names.
-        self.assertEqual(self.talk('no folder', f'{file} dosyasına bak'), 'My Game')
+        if links.WINDOWS:  # elsewhere a path ends at the first space
+            self.assertEqual(self.talk('no folder', f'{file} dosyasına bak'), 'My Game')
 
     def test_the_same_order_goes_where_it_went_before(self):
         order = 'Create exactly one image of the garden, number {}. ' + 'Do not edit any file. ' * 30
@@ -224,10 +225,10 @@ class LinkTests(unittest.TestCase):
         self.talk('d', cwd=WS + r'\Gone', judged='Sites')
         with patch.object(links.os.path, 'isdir', lambda folder: 'gone' not in folder):
             used = links.used_folders(self.store)
-        self.assertEqual({name: [folder.rpartition('\\')[2].lower() for folder in found] for name, found in used.items()}, {'Notebook': ['notebook'], 'My Game': ['doors']})
+        self.assertEqual({name: [folder.replace('/', '\\').rpartition('\\')[2].lower() for folder in found] for name, found in used.items()}, {'Notebook': ['notebook'], 'My Game': ['doors']})
 
     def test_a_shelf_is_no_folder_of_a_project(self):
-        home = str(links.HOME).lower()
+        home = links.HOME_
         for shelf in (r'\desktop', r'\onedrive\masaüstü', r'\onedrive - acme\documents', r'\documents\codex', r'\documents\codex\2026-01-02'):
             self.assertEqual(links.around(home + shelf), [], shelf)
         self.assertEqual(links.around(home + r'\documents\codex\2026-01-02\lamp'), [home + r'\documents\codex\2026-01-02\lamp'])

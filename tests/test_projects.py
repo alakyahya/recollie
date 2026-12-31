@@ -186,7 +186,7 @@ class ProjectTests(unittest.TestCase):
         self.talk('a', 'Kapıyı düzelt lütfen artık', cwd=WS + r'\My Game\art')
         self.talk('b', 'Menüyü de düzelt sonra', cwd=WS + r'\My Game')
         self.talk('c', 'Bugün hava nasıl olacak')
-        self.talk('d', 'Defterdeki yazıları topla', cwd=r'D:\Work\Notebook')
+        self.talk('d', 'Defterdeki yazıları topla', cwd=r'D:\Work\Notebook' if links.WINDOWS else '/data/work/Notebook')
         self.talk('order', ORDER, cwd=WS + r'\My Game\src')
         self.talk('order elsewhere', 'Another order. ' + ORDER, cwd=WS + r'\Testler')
         with patch.object(claude_client, 'routes', return_value=[]), patch.object(claude_client, 'api_key', return_value=''):
@@ -351,7 +351,7 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(self.client.get('/api/v2/projects/' + card['id']).json()['folders'], [])
             self.talk('c', 'Atölye için raf çiz', cwd=WS + r'\Atölye')
             self.read(Claude({'raf': 'Atölye'}))
-            self.assertEqual([f.lower() for f in self.client.get('/api/v2/projects/' + card['id']).json()['folders']], [WS.lower() + r'\atölye'])
+            self.assertEqual([f.lower().replace('/', '\\') for f in self.client.get('/api/v2/projects/' + card['id']).json()['folders']], [WS.lower().replace('/', '\\') + r'\atölye'])
 
     def test_a_project_made_or_renamed_by_hand_is_the_persons(self):
         made = self.client.post('/api/v2/projects', json={'title': 'Defter'}).json()
@@ -406,7 +406,7 @@ class ProjectTests(unittest.TestCase):
         with patch.object(links.os.path, 'isdir', return_value=True):
             known = self.client.get('/api/v3/projects').json()['projects']['Kapı!']
         self.assertEqual((known['conversations'], known['agents'], known['valid'], known['last_activity'][:16]), (3, {'Codex': 3}, 1, '2026-05-01T00:03'))
-        self.assertEqual(known['folder'].lower(), WS.lower() + r'\kap')
+        self.assertEqual(known['folder'].lower().replace('/', '\\'), WS.lower().replace('/', '\\') + r'\kap')
 
     def test_what_codex_remembers_follows_the_project_and_comes_once(self):
         self.talk('a', 'Kapı oyunu için ekran yap', cwd=WS + r'\Kap')

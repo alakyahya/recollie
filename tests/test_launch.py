@@ -22,6 +22,9 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+if os.name != 'nt':
+    raise unittest.SkipTest('test_posix.py is for macOS and Linux')
+
 import win32api
 import win32event
 import win32job

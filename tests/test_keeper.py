@@ -84,6 +84,7 @@ class KeeperTests(unittest.TestCase):
         self.keeper.step()
         return self.did[:]
 
+    @unittest.skipUnless(os.name == 'nt', 'only Windows names the changed files')
     def test_changes_are_read_at_once_and_a_conversation_that_goes_on_every_half_minute(self):
         path = self.root + '\\sessions\\rollout-session.jsonl'
         self.assertEqual(self.step(None), ['all'])
@@ -95,6 +96,7 @@ class KeeperTests(unittest.TestCase):
         self.keeper.asked.set()
         self.assertEqual(self.step(), ['all'])
 
+    @unittest.skipUnless(os.name == 'nt', 'only Windows names the changed files')
     def test_a_file_that_stays_open_is_asked_for_its_size(self):
         path = Path(self.root, 'session.jsonl')
         path.write_text('1')

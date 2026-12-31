@@ -1,5 +1,5 @@
 """The file catalog: what is read, what is found again, and that an unchanged folder costs nothing."""
-import _winapi
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -99,7 +99,7 @@ class FileCatalogTests(unittest.TestCase):
         changed = [self.root, self.root / 'a', self.root / 'bosad' / 'alt', self.root / 'oyun' / 'Library', self.root / 'oyun' / 'node_modules' / 'x', self.root / 'yok', self.base]
         with patch.object(catalog, 'listing', wraps=catalog.listing) as listed:
             catalog.refresh(self.store, {str(folder) for folder in changed})
-        self.assertEqual(sorted(call.args[0].removeprefix(str(self.root)) for call in listed.call_args_list), ['', '\\a', '\\bosad', '\\bosad\\alt', '\\c', '\\c\\alt'])
+        self.assertEqual(sorted(call.args[0].removeprefix(str(self.root)).replace(os.sep, '\\') for call in listed.call_args_list), ['', '\\a', '\\bosad', '\\bosad\\alt', '\\c', '\\c\\alt'])
         after = everything()
         self.assertEqual(after[1:], ({'text_indexed': 7}, [], 0, [['yeniad.md'], ['eskiad.md'], ['derinad.md'], ['dolu.md'], []],
                                      [[], [('not.md', 0)], [('kalan.md', 0)], [('eskiad.md', 0)], [('derinad.md', 0)], [('yeniad.md', 0)], [('dolu.md', 0)], []]))
@@ -131,7 +131,11 @@ class FileCatalogTests(unittest.TestCase):
         outside = self.base / 'Baska'
         outside.mkdir()
         (outside / 'kural.md').write_text('disaribenzersiz')
-        _winapi.CreateJunction(str(outside), str(self.root / 'baglanti'))
+        if os.name == 'nt':  # a junction needs no special right there, a symbolic link does
+            import _winapi
+            _winapi.CreateJunction(str(outside), str(self.root / 'baglanti'))
+        else:
+            (self.root / 'baglanti').symlink_to(outside)
         self.write('.git/config.txt', 'teknikbenzersiz')
         self.write('icerik.md', 'icerikbenzersiz')
         self.scan()

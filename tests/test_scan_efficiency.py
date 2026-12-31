@@ -58,7 +58,7 @@ class ScanEfficiencyTests(unittest.TestCase):
         (logs / 'chunks').mkdir(parents=True)
         (logs / 'transcript.jsonl').write_text('{}')
         (logs / 'chunks' / 'transcript-0.jsonl').write_text('{}')
-        known = [str(work / name) for name in ('session-1.jsonl', 'node_modules\\session-2.jsonl', 'other.jsonl')]
+        known = [str(work / name) for name in ('session-1.jsonl', Path('node_modules', 'session-2.jsonl'), 'other.jsonl')]
         with patch.object(sources, 'ROOTS', [str(history), str(work)]):
             found, roots, errors = sources.discover(lambda root: (70, known))
             self.assertEqual([Path(p).name for p in found], ['transcript.jsonl', 'session-1.jsonl'])
