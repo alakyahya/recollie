@@ -225,7 +225,7 @@ class Store:
  def __init__(self,base=DATA):
   self.base=Path(base);self.base.mkdir(parents=True,exist_ok=True)
   self.lock=threading.RLock();self.status={'phase':say('getting ready'),'running':False,'sources_total':0,'sources_done':0,'conversations':0,'duplicates':0,'errors':0,'last_scan':None,'agent_counts':{},'roots':[]}
-  self.archive=self.base/'conversation-copies';self.archive.mkdir(parents=True,exist_ok=True);self.candidate_map=None;self.evidence=None
+  self.archive=self.base/'conversation-copies';self.archive.mkdir(parents=True,exist_ok=True);self.candidate_map=None;self.evidence=None;self.meaning=None  # the service gives it one (meaning.py)
   # Change counts start at the clock: they keep growing over a restart, so an open page can go on comparing them.
   self.born=int(time.time()*1000);self.revision=0;self.versions={};self.listeners=set();self._mine=threading.local();self._readers=[];self._touched={};self._counting=threading.Lock()
   self.views={'notes':Records(self,'notes','id',LEAN_NOTE,lean_note),'conversations':Rows(self,'conversations','hash',SESSION_ROW,session_row)}
@@ -347,6 +347,21 @@ class Store:
   """The project somebody means by this name: what it is called, what it was called, or the folder it is worked on in."""
   name=str(name).strip()[:120]
   return name if name in ('','Tümü',*GENERAL) else self.project_name(name) or links.evidence(self).called(name) or name
+ def project_in(self,query):
+  """The one project a question names, or 'Tümü'. Agents that ask for everything mostly say in the question what they work on.
+  A short name can be an everyday word, too ("Rest", "What now?"): it counts only when it is written like the name."""
+  def names():
+   cards=[(n['title'],(n.get('properties') or {})) for n in self.records() if n.get('entity_type')=='project' and not n.get('archived')]
+   cards=[(title,[str(name) for name in (title,*(card.get('aliases') or ()))]) for title,card in cards if self.project_name(title)]
+   short=collections.Counter(title.split(' - ')[0] for title,_ in cards)  # "Selin" for "Selin - Road", as long as only one begins like that
+   return {name_key(name):(title,name) for title,called in cards for name in (*([title.split(' - ')[0]] if short[title.split(' - ')[0]]==1 else []),*called) if name_key(name)}
+  known=remember(self,'names-in-questions',('notes',),names);words=re.findall(r"[\w.]+",str(query));found=set();at=0
+  while at<len(words):
+   for end in range(min(len(words),at+7),at,-1):
+    hit=known.get(name_key(' '.join(words[at:end])))
+    if hit and (end-at>1 and (len(name_key(hit[1]))>9 or not any(word[0].islower() for word in words[at:end])) or ' '.join(words[at:end]).strip('.')==' '.join(re.findall(r"[\w.]+",hit[1]))):found.add(self.project_name(hit[0]));at=end-1;break
+   at+=1
+  return found.pop() if len(found)==1 else 'Tümü'
  def follow_conversations(self,only=''):
   """What was read out of a conversation belongs where the conversation belongs. Where a person or an agent filed it, it stays, as long as
   there is a project of that name. A name from before gives way to the present one."""
@@ -764,7 +779,11 @@ class Store:
   item['sources']=[dict(x) for x in db.execute('select path,selector,duplicate_of,proof from captures where hash=?',(resolved,))];return item
  def context(self,query,project='Tümü',budget=2000,agent='unknown'):
   budget=max(200,min(int(budget),4000));query=redact(str(query))[:800];project=self.project_called(project)
-  words=list(dict.fromkeys(terms(query)))[:30]
+  if project=='Tümü':project=self.project_in(query)
+  words=list(dict.fromkeys(terms(query)))[:30];asked=query
+  # Every record of a project would match its name; what is asked about it is in the other words.
+  name=set(terms(project)) if project!='Tümü' else set();rest=[w for w in words if w not in name]
+  if rest and len(rest)<len(words):words=rest;asked=' '.join(w for w in re.findall(r'\w+',query) if fold(w) not in name)
   notes=self.records(archived=False);general=('Genel','Genel tercihler')
   candidates=[n for n in notes if not n.get('entity_type') and not n.get('archived') and n['status']=='Geçerli' and n['validity']=='current' and (project=='Tümü' or n['project'] in (project,*general))]
   def field(n):
@@ -774,6 +793,12 @@ class Store:
    title,body,proj=field(n)
    hits=sum(6*matches(w,title)+matches(w,body)+3*matches(w,proj) for w in words)
    return hits+(4 if n.get('kind') in ('Kural','Tercih') else 0)+(3 if n['project']==project else 0)
+  near=self.meaning.scores(asked,candidates) if self.meaning and words else {}
+  if near:
+   # What a record means decides; that its words are those of the question lifts it a little. A record without numbers yet stands by its words.
+   by_words={n['id']:score(n) for n in candidates};most=max(by_words.values()) or 1;least=min(near.values());alike=max(near.values())-.12
+   def rank(n):return near.get(n['id'],least)+(.1 if n['id'] in near else .4)*by_words[n['id']]/most
+  else:rank=score
   result={'query':query,'project':project,'budget':budget,'estimated_tokens':0,'general_rules':[],'notes':[],'working_context':[],'rule':"This is context from past sources; the person's current words come first. general_rules are the person's rules for every project. working_context is the state of open work, not a lasting decision."}
   # Count the entire JSON envelope, including explanations and working state. Each item is written out once: `size` is the length of the
   # whole result without its last number, and an item adds its own length and a comma.
@@ -803,14 +828,15 @@ class Store:
    if n['project'] not in general or n.get('kind') not in ('Kural','Tercih'):continue
    title=n['title'][:120]
    if cost(result['general_rules']+[title])<=budget/4 and append('general_rules',title):told.append(n['id'])
-  for n in sorted(candidates,key=score,reverse=True):
+  for n in sorted(candidates,key=rank,reverse=True):
    body=n.get('body') or ''
    if size+len(n['title'])+min(len(body),240)+120>2*budget:continue  # not even its beginning fits any more
    hits=[w for w in words if any(matches(w,f) for f in field(n))]
-   if words and not hits and (n['id'] in told or n.get('kind') not in ('Kural','Tercih')):continue
+   meant=not hits and bool(near) and near.get(n['id'],-1)>=alike
+   if words and not hits and not meant and (n['id'] in told or n.get('kind') not in ('Kural','Tercih')):continue
    item={k:n.get(k) for k in ('id','title','body','project','status','source','revision','kind')}
    item['sources']=[{k:s[k] for k in (('conversation','turn','agent') if s.get('conversation') else ('path','label')) if k in s} for s in n.get('sources',[])[:1]]
-   item['sources_total']=n.get('sources_total',0);item['matchReasons']=([say('Matches the question: {words}',words=', '.join(hits[:6]))] if hits else [])+([say('A rule or preference of the project')] if n.get('kind') in ('Kural','Tercih') else [])
+   item['sources_total']=n.get('sources_total',0);item['matchReasons']=([say('Matches the question: {words}',words=', '.join(hits[:6]))] if hits else [say('Means something similar')] if meant else [])+([say('A rule or preference of the project')] if n.get('kind') in ('Kural','Tercih') else [])
    if append('notes',item):continue
    # Long records stay available on demand; a clearly marked excerpt can fit now.
    if len(item.get('body',''))>240:

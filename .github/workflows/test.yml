@@ -33,6 +33,12 @@ jobs:
           python=.venv/bin/python; [ -x "$python" ] || python=.venv/Scripts/python.exe
           "$python" scripts/setup.py --check
           "$python" scripts/setup.py --uninstall
+      - name: Install, update and refuse a damaged download, as from the web
+        shell: bash
+        run: |
+          python=.venv/bin/python; [ -x "$python" ] || python=.venv/Scripts/python.exe
+          "$python" scripts/package.py
+          sh tests/from_web.sh "$HOME/Recollie"
       - name: Tests
         if: "!cancelled()"
         shell: bash

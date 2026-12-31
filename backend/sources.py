@@ -189,6 +189,9 @@ def discover(listed):
   else:count,files=listed(root);found.update(filter(source,files))
   roots.append({'path':root,'exists':os.path.isdir(root),'files_considered':count})
  return sorted(found),roots,errors
+def elsewhere(entry):
+ """A junction of Windows is a folder to Python 3.11. What it leads to is read where it really is, not a second time through the link."""
+ return os.name=='nt' and entry.stat(follow_symlinks=False).st_reparse_tag==0xA0000003
 def walked(root,errors):
  """Like os.walk, which asks the disk once more about each folder."""
  waiting=[root] if os.path.isdir(root) else []
@@ -198,7 +201,7 @@ def walked(root,errors):
    with os.scandir(folder) as entries:
     for e in entries:
      if not e.is_dir():names.append(e.name)
-     elif e.is_dir(follow_symlinks=False) and not left_out(folder,e.name):waiting.append(e.path)
+     elif e.is_dir(follow_symlinks=False) and not left_out(folder,e.name) and not elsewhere(e):waiting.append(e.path)
   except OSError as error:errors.append(str(error))
   yield folder,names
 

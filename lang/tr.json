@@ -134,6 +134,7 @@
  "No visible message; a record of metadata only.": "Görünür konuşma mesajı yok; meta veri kaydı.",
  "The state of open work in the chosen project": "Seçilen projenin açık çalışma durumu",
  "Matches the question: {words}": "Sorgu eşleşmesi: {words}",
+ "Means something similar": "Anlamı yakın",
  "A rule or preference of the project": "Proje kuralı / tercih",
  "The drawing was no valid SVG.": "Çizim geçerli bir SVG değildi.",
  "The drawing came out too large.": "Çizim çok büyük çıktı.",

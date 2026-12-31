@@ -1,7 +1,8 @@
-"""Makes release/recollie.zip, and recollie.tar.gz for macOS and Linux: the files of the repository and the built interface, which is all an install needs.
+"""Makes release/recollie.zip, and recollie.tar.gz for macOS and Linux, each with its SHA-256 beside it for the installers: the files of the repository and the built interface, which is all an install needs.
 
 Run `pnpm build` before it. Only files that git knows or would add go in, so data, keys and private notes stay out.
 """
+import hashlib
 import subprocess
 import sys
 import tarfile
@@ -9,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LEFT_OUT = ('tests/', 'demo/', '.github/', '.gitattributes', '.gitignore', 'assets/social-card.png')
+LEFT_OUT = ('tests/', 'demo/', '.github/', '.gitattributes', '.gitignore', 'assets/social-card.png', 'assets/readme/')
 
 
 def main():
@@ -32,6 +33,8 @@ def main():
     with tarfile.open(target.with_name('recollie.tar.gz'), 'w:gz', compresslevel=9) as made:
         for name in names:
             made.add(ROOT / name, 'Recollie/' + name, filter=mode)
+    for made in (target, target.with_name('recollie.tar.gz')):
+        made.with_name(made.name + '.sha256').write_bytes(f'{hashlib.sha256(made.read_bytes()).hexdigest()}  {made.name}\n'.encode())
     print(f'{target}: {len(names)} files, {target.stat().st_size / 1e6:.1f} MB')
 
 

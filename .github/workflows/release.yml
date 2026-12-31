@@ -1,10 +1,14 @@
-# A tag such as v3.0.0 becomes a release with recollie.zip, recollie.tar.gz and the two installers. Nothing runs without a tag.
+# A tag such as v3.0.0 becomes a release with recollie.zip, recollie.tar.gz, their SHA-256 sums and the two installers.
+# Started by hand it only builds and signs the files, to see whether that works.
 name: Release
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 jobs:
   release:
     runs-on: windows-latest
@@ -17,5 +21,9 @@ jobs:
       - run: npx --yes pnpm@11 install --frozen-lockfile
       - run: npx --yes pnpm@11 build
       - run: python scripts/package.py
-      - run: gh release create $env:GITHUB_REF_NAME release/recollie.zip release/recollie.tar.gz install.ps1 install.sh --title $env:GITHUB_REF_NAME --generate-notes
+      # Signed proof that these files were built here from this commit: gh attestation verify recollie.zip --repo alakyahya/recollie
+      - uses: actions/attest-build-provenance@v2
+        with: { subject-path: 'release/recollie.zip, release/recollie.tar.gz' }
+      - if: github.ref_type == 'tag'
+        run: gh release create $env:GITHUB_REF_NAME release/recollie.zip release/recollie.zip.sha256 release/recollie.tar.gz release/recollie.tar.gz.sha256 install.ps1 install.sh --title $env:GITHUB_REF_NAME --generate-notes
         env: { GH_TOKEN: '${{ github.token }}' }

@@ -1,6 +1,6 @@
 # Recollie: ayrıntılar
 
-Kurulum ve kısa tanıtım [README.tr.md](../README.tr.md) dosyasında.
+Kurulum ve kısa tanıtım [README.md](../README.md) dosyasında.
 
 ## Başlatma ve durdurma
 
@@ -46,7 +46,7 @@ Hepsi `data/` altındadır ve repoya girmez.
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `data/settings.json` | Dil, saat dilimi, okunan ajanlar, çalışma klasörleri, hangi işi kimin yaptığı. Ayarlar ekranı bunu yazar. |
+| `data/settings.json` | Dil, saat dilimi, okunan ajanlar, çalışma klasörleri, hangi işi kimin yaptığı. Ayarlar ekranı bunu yazar. Anlamla aramanın ayarı (`"meaning"`) de buradadır, elle yazılır. |
 | `data/profile.json` | `{"display_name": "..."}`: arayüzün sana hitabı. |
 | `data/paths.json` | `{"home", "port"}`: ana klasör ve port. `RECOLLIE_HOME` ve `RECOLLIE_PORT` ortam değişkenleri de olur. |
 | `data/lang/<kod>.json` | Bu bilgisayarda hazırlanmış bir dil. Güncellemede silinmez. |
@@ -133,8 +133,12 @@ Bakım her saat kendiliğinden çalışır. Değişen konuşmaların kopyasını
 Ajanlar MCP (`scripts/memory_mcp.py`, 10 araç) ya da komut satırıyla bağlanır. Protokol: [docs/AGENT-PROTOCOL-v2.md](AGENT-PROTOCOL-v2.md).
 
 ```powershell
-& '.\.venv\Scripts\python.exe' 'scripts\memory_cli.py' context 'proje ve görev'
+& '.\.venv\Scripts\python.exe' 'scripts\memory_cli.py' context --project 'proje' 'görev'
 ```
+
+Proje verilmezse sorunun içinde geçen proje adı kullanılır (“Gece Treni vagon rengi” gibi); iki proje birden geçiyorsa ya da hiçbiri geçmiyorsa bütün projelere bakılır. Cevaptaki `project` hangisinin kullanıldığını söyler.
+
+Kayıtlar yalnız kelimeyle değil, anlamıyla da bulunur: bunun için bu bilgisayardaki Ollama'da küçük bir model çalışır (`ollama pull embeddinggemma`, 621 MB, ekran kartını kullanmaz). Model ya da Ollama yoksa arama kelimelerle sürer. `data/settings.json` içinde `"meaning": true` Ollama kapalıysa onu da başlatır, `false` anlam aramasını kapatır.
 
 Bağlam en fazla 1.800 tahmini token döndürür. "Genel" altındaki kural ve tercihlerin başlıkları her cevabın başında gelir (`general_rules`); bir kuralın tamamı yalnız soru onunla ilgiliyse eklenir. Geçmiş ifadeler güncel yetki değildir; güncel kullanıcı talimatı önceliklidir. Yazma uçları `data/api-token.txt` anahtarını ister. Arayüz anahtarı yalnızca aynı kökenden sunulan sayfaya gömülü olarak alır.
 

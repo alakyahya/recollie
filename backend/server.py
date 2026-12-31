@@ -16,12 +16,13 @@ from .sources import WRAPPER,automatic,digest,compact,source_origin,codex_metada
 from .calendar_index import router as calendar_router,setup as setup_calendar
 from .file_catalog import router as file_router,setup as setup_files
 from .keeper import Keeper
+from .meaning import Meaning
 from . import yours
 from .lang import pattern,say
 
 sys.setswitchinterval(0.0005)  # a page asking during a scan gets its turn at once instead of after 5 ms
 logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s',handlers=[RotatingFileHandler(DATA/'service.log',maxBytes=5_000_000,backupCount=2,encoding='utf-8')])
-yours.put_in_place(DATA);store=Store();keeper=Keeper(store);stop=threading.Event();token_path=DATA/'api-token.txt'
+yours.put_in_place(DATA);store=Store();keeper=Keeper(store);store.meaning=Meaning(store);stop=threading.Event();token_path=DATA/'api-token.txt'
 if token_path.exists():TOKEN=token_path.read_text().strip()
 else:TOKEN=secrets.token_urlsafe(32);token_path.write_text(TOKEN)
 def warm_up():
@@ -41,7 +42,7 @@ async def lifespan(app):
   else:import fcntl;fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
  except OSError:raise RuntimeError('Recollie memory service is already running')
  anyio.to_thread.current_default_thread_limiter().total_tokens=8  # every worker thread keeps its own database connections open
- setup_calendar(store);setup_files(store);thread=threading.Thread(target=worker,daemon=True,name='memory-worker');thread.start();LOG.info('Recollie started')
+ setup_calendar(store);setup_files(store);thread=threading.Thread(target=worker,daemon=True,name='memory-worker');thread.start();threading.Thread(target=store.meaning.run,args=(stop,),daemon=True,name='meaning').start();LOG.info('Recollie started')
  try:yield
  finally:stop.set();thread.join(5);handle.close()  # the lock goes with it
 app=FastAPI(title='Recollie',lifespan=lifespan)

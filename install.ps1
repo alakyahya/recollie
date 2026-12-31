@@ -47,6 +47,9 @@ function Install-Recollie {
             Write-Host 'Downloading Recollie...'
             $file = Join-Path $new 'recollie.zip'
             Invoke-WebRequest -UseBasicParsing -Uri $release -OutFile $file
+            Invoke-WebRequest -UseBasicParsing -Uri "$release.sha256" -OutFile "$file.sha256"
+            $wanted = ((Get-Content -LiteralPath "$file.sha256" -Raw) -split '\s+')[0]
+            if ($wanted -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $wanted) { throw 'The download of Recollie is damaged. Try again.' }
         }
         Expand-Archive -LiteralPath $file -DestinationPath $new -Force
         $fresh = Join-Path $new 'Recollie'

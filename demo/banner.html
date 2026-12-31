@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The moving banner of the README. readme.mjs calls draw(seconds) for every picture, so it looks the same every time. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Grotesk; font-weight: 400 900; src: url(../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+  @font-face { font-family: Grotesk; font-weight: 400 900; src: url(../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+  body { margin: 0; background: #12b76a; color: #10201a; font-family: Grotesk; overflow: hidden; }
+  svg { position: absolute; overflow: visible; }
+  p { position: absolute; left: 78px; margin: 0; white-space: nowrap; }
+  .line { font-size: 62px; font-weight: 850; letter-spacing: -.035em; line-height: 1; }
+  #b { color: #fff; }
+  #c { font-size: 25px; font-weight: 500; top: 424px; }
+  #ball { position: absolute; width: 27px; height: 27px; border-radius: 50%; background: #ffb05c; left: -13.5px; top: -13.5px; }
+</style>
+<svg id="name" style="left: 72px; top: 62px" width="493" height="130" viewBox="0 0 448 118" fill="none" stroke="#10201a" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 105V45M12 74C12 56 22 46 38 46M62 75H120A30 30 0 1 0 110 97M194 54A30 30 0 1 0 194 96M299 105V14M326 105V14M353 105V46M378 75H436A30 30 0 1 0 426 97"/><circle cx="244" cy="75" r="30"/>
+</svg>
+<p class="line" id="a" style="top: 252px"></p>
+<p class="line" id="b" style="top: 328px"></p>
+<p id="c"></p>
+<svg id="dog" style="left: 800px; top: 40px" width="421" height="440" viewBox="10 8 180 188">
+  <g id="head">
+    <g id="left-ear"><path fill="#10201a" stroke="#10201a" stroke-width="4" stroke-linejoin="round" d="M35 20C54 27 80 43 92 58L48 106C35 80 29 48 35 20Z"/><path fill="#ffb05c" d="M46 42C58 48 68 55 75 62L54 84C48 70 45 56 46 42Z"/></g>
+    <path fill="#10201a" stroke="#10201a" stroke-width="4" stroke-linejoin="round" d="M108 58L133 37L171 73L152 106Z"/>
+    <path fill="#10201a" d="M100 44C137 44 161 62 163 92C164 107 173 116 170 127C159 127 153 133 147 143C135 167 120 187 100 187S65 167 53 143C47 133 41 127 30 127C27 116 36 107 37 92C39 62 63 44 100 44Z"/>
+    <path fill="#fff" d="M92 60C93 50 107 50 108 60L113 87C117 102 141 113 139 138C137 160 119 179 100 179S63 160 61 138C59 113 83 102 87 87Z"/>
+    <path id="right-ear" fill="#ffb05c" stroke="#ffb05c" stroke-width="4" stroke-linejoin="round" d="M133 37L171 73L137 80Z"/>
+    <g id="brows" fill="#ffb05c"><ellipse cx="68" cy="75" rx="8.5" ry="6" transform="rotate(-18 68 75)"/><ellipse cx="126" cy="76" rx="7" ry="5" transform="rotate(18 126 76)"/></g>
+    <g id="eyes"><ellipse cx="68" cy="97" rx="11.5" ry="12.5" fill="#fff"/><ellipse cx="132" cy="97" rx="11.5" ry="12.5" fill="#fff"/>
+      <g class="pupil"><circle cx="68" cy="97" r="8.5" fill="#10201a"/><circle cx="71" cy="93.5" r="2.8" fill="#fff"/></g>
+      <g class="pupil"><circle cx="132" cy="97" r="8.5" fill="#10201a"/><circle cx="135" cy="93.5" r="2.8" fill="#fff"/></g></g>
+    <path id="tongue" fill="#ff7f7f" d="M91 160H109V168A9 9 0 0 1 91 168Z"/>
+    <path fill="#10201a" d="M82 127C82 118 118 118 118 127C118 138 107 146 100 146S82 138 82 127Z"/><ellipse cx="93" cy="127" rx="5" ry="2.6" fill="#fff" opacity=".35"/>
+    <path fill="none" stroke="#10201a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M100 144V154C98 164 86 164 81 156M100 154C102 164 114 164 119 156"/>
+  </g>
+</svg>
+<div id="ball"></div>
+<script>
+  const TEXT = {
+    en: { pairs: [['Tell Claude Code.', 'Codex knows.'], ['Tell Codex.', 'Cursor knows.'], ['Tell Cursor.', 'Claude Code knows.']], under: 'One good dog for all your agents.' },
+    tr: { pairs: [['Claude Code’a söyle.', 'Codex bilsin.'], ['Codex’e söyle.', 'Cursor bilsin.'], ['Cursor’a söyle.', 'Claude Code bilsin.']], under: 'Bütün ajanlarına tek sadık dost.' },
+  }[new URLSearchParams(location.search).get('lang') || 'en'];
+  const $ = (id) => document.getElementById(id), ROUND = 3, HOME = [72 + 353 * 1.1, 62 + 16 * 1.1];
+  window.LENGTH = ROUND * TEXT.pairs.length;
+  $('c').textContent = TEXT.under;
+  const wide = (id, text) => { const p = $(id), old = p.textContent; p.textContent = text; const w = p.offsetWidth; p.textContent = old; return w; };
+  const arc = (from, to, q, high) => [from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - Math.sin(Math.PI * q) * high];
+  const part = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
+  const pop = (el, q) => { el.style.opacity = q > 0 ? 1 : 0; el.style.transform = `translateY(${(1 - q) ** 2 * 12}px)`; };
+  window.draw = (seconds) => {
+    const n = Math.floor(seconds / ROUND) % TEXT.pairs.length, p = (seconds % ROUND) / ROUND, count = TEXT.pairs.length;
+    const now = TEXT.pairs[(n + 1) % count], before = TEXT.pairs[n];  // the first picture shows a whole sentence
+    const first = [78 + wide('a', now[0]) + 26, 252 + 40], second = [78 + wide('b', now[1]) + 26, 328 + 40];
+    $('a').textContent = p < .3 ? before[0] : now[0];
+    $('b').textContent = p < .3 ? before[1] : now[1];
+    pop($('a'), p < .2 ? 1 : p < .3 ? 0 : part(p, .3, .36));
+    pop($('b'), p < .2 ? 1 : part(p, .48, .54));
+    const at = p < .12 ? HOME : p < .3 ? arc(HOME, first, part(p, .12, .3), 30) : p < .48 ? arc(first, second, part(p, .3, .48), 80)
+      : p < .56 ? arc(second, second, part(p, .48, .56), 18) : p < .72 ? second : p < .9 ? arc(second, HOME, part(p, .72, .9), 90) : HOME;
+    const hit = Math.max(...[.3, .48, .9].map((when) => 1 - Math.min(1, Math.abs(p - when) / .03)));
+    $('ball').style.transform = `translate(${at[0]}px, ${at[1]}px) scale(${1 + hit * .14}, ${1 - hit * .2})`;
+    // The dog looks where the ball is.
+    const dx = at[0] - 1010, dy = at[1] - 250, far = Math.hypot(dx, dy), look = [dx / far * 3.6, dy / far * 4.4];
+    document.querySelectorAll('.pupil').forEach((el) => el.setAttribute('transform', `translate(${look[0]} ${look[1]})`));
+    const blink = 1 - Math.max(0, 1 - Math.abs(p - .64) / .035);
+    $('eyes').setAttribute('transform', `translate(0 ${97 * (1 - Math.max(.08, blink))}) scale(1 ${Math.max(.08, blink)})`);
+    const ear = Math.exp(-part(p, .3, .48) * 5) * (p >= .3 && p < .48) + Math.exp(-part(p, .48, .7) * 5) * (p >= .48);
+    $('right-ear').setAttribute('transform', `rotate(${-4 * ear * Math.cos(p * 60)} 133 40)`);
+    $('left-ear').setAttribute('transform', `rotate(${5 * ear * Math.cos(p * 60)} 70 80)`);
+    $('brows').setAttribute('transform', `translate(0 ${-2.5 * part(p, .12, .2) * (1 - part(p, .5, .6))})`);
+    $('tongue').setAttribute('transform', `translate(0 ${1.6 * Math.sin(seconds * Math.PI * 4 / 1)})`);
+    $('head').setAttribute('transform', `rotate(${(look[1] * -.5).toFixed(2)} 100 180)`);
+  };
+</script>

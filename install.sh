@@ -31,6 +31,7 @@ install_recollie() {
         esac
     done
 
+    sum() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d ' ' -f 1; }
     command -v curl >/dev/null || fail 'curl is needed. Install it with the package manager of this system.'
     case "$(uname -s) $(uname -m)" in
         'Darwin arm64') target='aarch64-apple-darwin' hash='7578c6087c5cd76981732b1f5d126248101faebdf81016ba780a65ce03653cdf' ;;
@@ -55,7 +56,8 @@ install_recollie() {
         if [ -z "$tar" ]; then
             echo 'Downloading Recollie...'
             tar="$new/recollie.tar.gz"
-            curl -fsSL "$release" -o "$tar" || fail 'the download did not work.'
+            curl -fsSL "$release" -o "$tar" && curl -fsSL "$release.sha256" -o "$tar.sha256" || fail 'the download did not work.'
+            [ "$(sum "$tar")" = "$(cut -d ' ' -f 1 "$tar.sha256")" ] || fail 'the download of Recollie is damaged. Try again.'
         fi
         tar -xzf "$tar" -C "$new" || fail 'the download is damaged. Try again.'
         fresh="$new/Recollie"
@@ -82,8 +84,7 @@ install_recollie() {
         echo 'Downloading uv, which brings Python along...'
         file="$root/runtime/uv.tar.gz"
         curl -fsSL "https://github.com/astral-sh/uv/releases/download/$uv_version/uv-$target.tar.gz" -o "$file" || fail 'uv could not be downloaded.'
-        if command -v sha256sum >/dev/null; then got=$(sha256sum "$file"); else got=$(shasum -a 256 "$file"); fi
-        if [ "${got%% *}" != "$hash" ]; then rm -f "$file"; fail 'the download of uv is damaged. Try again.'; fi
+        if [ "$(sum "$file")" != "$hash" ]; then rm -f "$file"; fail 'the download of uv is damaged. Try again.'; fi
         mkdir -p runtime/uv
         tar -xzf "$file" -C runtime/uv --strip-components 1
         rm -f "$file"

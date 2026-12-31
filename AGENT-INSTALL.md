@@ -84,7 +84,9 @@ If it is not `ready`, open its sign-in. A window opens, and the user signs in th
 .\.venv\Scripts\python.exe scripts\setup.py --sign-in codex
 ```
 
-An installed Ollama also needs a model, for example `ollama pull qwen3:8b` (about 5 GB; ask first).
+An Ollama that was chosen for the background work also needs a model, for example `ollama pull qwen3:8b` (about 5 GB; ask first).
+
+If Ollama is installed, whatever it was chosen for, offer the search by meaning: `ollama pull embeddinggemma` (about 620 MB; ask first). With it the memory also finds records that say the same in other words. Nothing leaves the computer, and Recollie notices the model by itself.
 
 ## 6. Set it up
 

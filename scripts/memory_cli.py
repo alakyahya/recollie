@@ -12,7 +12,12 @@ def post(path,data):
 def main():
  command=sys.argv[1] if len(sys.argv)>1 else 'health'
  if command=='health':result=get('/api/health')
- elif command=='context':result=get('/api/context?'+urllib.parse.urlencode({'query':' '.join(sys.argv[2:]),'budget':1800,'agent':'cli'}))
+ elif command=='context':
+  words=sys.argv[2:];project='Tümü'
+  if words[:1]==['--project']:
+   if len(words)<3:raise SystemExit('context --project "<project>" "<task>"')
+   project=words[1];words=words[2:]
+  result=get('/api/context?'+urllib.parse.urlencode({'query':' '.join(words),'project':project,'budget':1800,'agent':'cli'}))
  elif command=='sources':result=get('/api/sources')
  elif command=='session-open':
   if len(sys.argv)<5:raise SystemExit('session-open <real-session-id> <project> <query>')
@@ -22,6 +27,6 @@ def main():
   result=post('/api/v2/agent-sessions/close',{'session_id':sys.argv[2],'agent':'Codex','proposals':[]})
  elif command=='scan':
   token=(Path(__file__).resolve().parents[1]/'data'/'api-token.txt').read_text(encoding='utf-8').strip();req=urllib.request.Request(base+'/api/scan',data=b'{}',headers={'Content-Type':'application/json','X-Recollie-Token':token});result=json.load(urllib.request.urlopen(req))
- else:raise SystemExit('Commands: health, context <query>, scan, sources, session-open <real-id> <project> <query>, session-close <real-id>')
+ else:raise SystemExit('Commands: health, context [--project <project>] <query>, scan, sources, session-open <real-id> <project> <query>, session-close <real-id>')
  print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

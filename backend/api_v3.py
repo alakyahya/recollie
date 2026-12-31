@@ -19,7 +19,7 @@ from .readcache import answer, fresh, remember
 from .paths import HOME, PYTHON, QUIET, ROOT as _ROOT, WINDOWS, owner_name
 from .lang import say
 
-CLI_COMMAND = ('& ' if WINDOWS else '') + '"{}" "{}" context "<project and task>"'.format(PYTHON, _ROOT / 'scripts' / 'memory_cli.py')
+CLI_COMMAND = ('& ' if WINDOWS else '') + '"{}" "{}" context --project "<project>" "<task>"'.format(PYTHON, _ROOT / 'scripts' / 'memory_cli.py')
 
 router = APIRouter(prefix='/api/v3')
 STORE = None
