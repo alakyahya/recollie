@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LEFT_OUT = ('tests/', 'demo/', '.github/', '.gitattributes', '.gitignore', 'assets/social-card.png', 'assets/readme/')
+LEFT_OUT = ('tests/', 'demo/', '.github/', '.gitattributes', '.gitignore', 'assets/social-card.png', 'assets/readme/', 'glama.json')
 
 
 def main():

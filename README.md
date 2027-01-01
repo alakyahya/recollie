@@ -13,6 +13,7 @@
   <a href="https://github.com/alakyahya/recollie/releases/latest"><img alt="Newest release" src="https://img.shields.io/github/v/release/alakyahya/recollie?label=release&style=flat-square&labelColor=10201a&color=12b76a"></a>
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/static/v1?label=runs%20on&message=Windows%20%C2%B7%20macOS%20%C2%B7%20Linux&style=flat-square&labelColor=10201a&color=12b76a">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/static/v1?label=license&message=MIT&style=flat-square&labelColor=10201a&color=12b76a"></a>
+  <a href="https://glama.ai/mcp/servers/alakyahya/recollie"><img alt="Recollie on Glama" src="https://glama.ai/mcp/servers/alakyahya/recollie/badges/score.svg"></a>
 </p>
 
 <p align="center">Shared, local memory for Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode, Hermes and Ollama.</p>
