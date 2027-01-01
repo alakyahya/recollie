@@ -19,9 +19,11 @@
 
 ---
 
-Bir kararını Claude Code'a anlatırsın, bir saat sonra Codex aynı şeyi yeniden sorar. Recollie bunu çözer.
+**Bir ajana söylediğini ötekine yeniden anlatma.**
 
-Ajanlarının bilgisayarında zaten tuttuğu konuşma geçmişini okur; kalıcı kararları, kuralları ve tercihleri ayıklar, işe hangi ajan başlarsa ona ilgili olanları verir. Her kayıt, çıktığı mesaja bağlıdır.
+Recollie; Claude Code, Codex, Cursor ve diğer ajanların için tek hafıza. Bilgisayarında zaten duran konuşmaları okur, yani sıfırdan değil geçmiş kararlarınla başlar.
+
+Her kayıt, çıktığı mesajı alıntılar; ajanın tahmini senin kararın yerine geçmez. Hepsi bilgisayarındaki dosyalarda durur, hangi ajanın ne bildiğini görürsün.
 
 Sana da bir yer açar: ajanlara söylediğin her şeyin aranabilir arşivi, her proje için bir pano ve her günü kendi çizimiyle duran bir takvim.
 

@@ -19,9 +19,11 @@
 
 ---
 
-You explain a decision to Claude Code. An hour later Codex asks you about it again. Recollie fixes that.
+**Your AI agents stop asking what you already told another one.**
 
-It reads the conversation history your agents already keep on your computer, picks out the decisions, rules and preferences that last, and hands the relevant ones to whichever agent starts working next. Every record points back to the message it came from.
+Recollie is one memory for Claude Code, Codex, Cursor and your other agents. It reads the conversations they already keep on your computer, so it starts with your past decisions, not from zero.
+
+Every record quotes the message it came from, so an agent's guess does not pass for your decision. It all lives in files on your computer, and you can see what each agent knows.
 
 It is also a place for you: a searchable archive of everything you said to any agent, a board for each project, and a calendar in which every day gets its own drawing.
 
