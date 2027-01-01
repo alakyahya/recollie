@@ -1,0 +1,16 @@
+{
+ "en": {
+  "first": "Volunteers should be able to correct a wrong moth name. They must not need an account for it, most of them come only once.",
+  "asked": "Build the form for correcting a moth name. Should volunteers create an account first?",
+  "record": "Volunteers need no account",
+  "without": "No, let volunteers submit corrections without an account, with an optional name or email, and have a reviewer approve each change. I'll build it that way unless you object.",
+  "with": "No, most volunteers come only once, so an account would just get in the way. I'll build the correction form to work without a login."
+ },
+ "tr": {
+  "first": "Gönüllüler yanlış yazılmış bir güve adını düzeltebilsin. Bunun için üyelik istemeyelim, çoğu yalnız bir kez geliyor.",
+  "asked": "Güve adını düzeltme formunu yapalım. Gönüllülerden üyelik isteyelim mi?",
+  "record": "Gönüllülerden üyelik istenmez",
+  "without": "Hayır, üyelik katkıyı azaltır; isteğe bağlı e-posta alıp düzeltmeleri onay kuyruğuna düşürelim. Düzenli katkıcıları takip etmek isterseniz üyeliği sonra ekleriz.",
+  "with": "Üyelik istemeyelim; gönüllülerin çoğu yalnız bir kez geldiği için 1 Ocak 2027'de böyle karar vermiştin. Formu üyeliksiz kurayım, istersen isteğe bağlı bir e-posta alanı ekleyeyim mi?"
+ }
+}

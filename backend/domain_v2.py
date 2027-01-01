@@ -68,6 +68,9 @@ def _day(value, key, optional=False):
 
 def flatten(note):
     result = {k: note.get(k) for k in ('id', 'title', 'body', 'project', 'revision', 'entity_type', 'createdAt', 'updatedAt', 'archived')}
+    if note.get('kept_by'):  # the steward found or moved this task, and this conversation is the newest word about it
+        result.update({k: note.get(k) for k in ('kept_by', 'said_in', 'said_turn')})
+    result['at'] = note.get('said_at') or note.get('updatedAt')  # when it was spoken of, not when the steward wrote it down
     result['archived'] = bool(result['archived'])
     result['createdAt'] = result['createdAt'] or note.get('date') or note.get('updatedAt')
     result['properties'] = _copy(note.get('properties', {}))
@@ -146,7 +149,8 @@ def validate_properties(store, kind, properties, creating=False):
     return result
 
 
-def mutate(store, kind, payload, identifier=None):
+def mutate(store, kind, payload, identifier=None, by='user', more=None):
+    """`by` is who does it: the person, or the steward (board.py), which can keep `more` with it."""
     if not isinstance(payload, dict):
         _fail(say('A JSON object is needed.'))
     if len(json.dumps(payload, ensure_ascii=False)) > 150000:
@@ -193,15 +197,15 @@ def mutate(store, kind, payload, identifier=None):
         timestamp = now()
         action = 'restored' if old and old.get('archived') and payload.get('archived') is False else 'archived' if payload.get('archived') else 'updated' if old else 'created'
         previous = {'title': old['title'], 'body': old['body'], 'properties': copy.deepcopy(old.get('properties', {})), 'archived': bool(old.get('archived')), 'project': old['project']} if old else None
-        n = {**(old or {}), 'id': identifier or ('WS-' + kind.upper() + '-' + uuid.uuid4().hex[:12]),
+        n = {**(old or {}), **({'said_at': ''} if by == 'user' else {}), **(more or {}), 'id': identifier or ('WS-' + kind.upper() + '-' + uuid.uuid4().hex[:12]),
              'title': title, 'body': body, 'project': project, 'scope': project, 'kind': KINDS[kind],
              'status': 'Taslak', 'entity_type': kind, 'properties': props, 'archived': payload.get('archived', bool((old or {}).get('archived'))),
              'createdAt': (old or {}).get('createdAt', timestamp), 'updatedAt': timestamp,
-             'source': (old or {}).get('source', say('Recollie · written by the person')),
-             'author': (old or {}).get('author', owner_name() or 'Kullanıcı'),
-             'history': [{'text': DONE[action], 'time': timestamp, 'actor': 'user', 'previous': previous}, *(old or {}).get('history', [])]}
+             'source': (old or {}).get('source', say('Recollie · written by the person') if by == 'user' else say('Recollie · found in a conversation')),
+             'author': (old or {}).get('author', (owner_name() or 'Kullanıcı') if by == 'user' else by),
+             'history': [{'text': DONE[action], 'time': timestamp, 'actor': by, 'previous': previous}, *(old or {}).get('history', [])]}
         try:
-            saved = store.put_note(n, expected=expected, actor='user')
+            saved = store.put_note(n, expected=expected, actor=by)
         except Conflict as exc:
             raise HTTPException(409, str(exc))
         store.event('workspace_' + action, {'id': saved['id'], 'entity_type': kind, 'title': saved['title'], 'revision': saved['revision'], 'project': project})

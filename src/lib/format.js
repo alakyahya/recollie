@@ -8,6 +8,8 @@ const longFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, 
 const fullFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const monthFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, month: 'long', year: 'numeric' });
 const weekdayFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, weekday: 'long' });
+const shortDayFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, weekday: 'short' });
+const spanFmt = /* @__PURE__ */ new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, day: 'numeric', month: 'long' });
 const number = /* @__PURE__ */ new Intl.NumberFormat(LOCALE);
 
 /** Accepts ISO strings, Unix seconds or milliseconds (as numbers or strings). */
@@ -47,6 +49,10 @@ export const longDate = (value) => (toDate(value) ? longFmt.format(toDate(value)
 export const fullDate = (value) => (toDate(value) ? fullFmt.format(toDate(value)) : '');
 export const monthYear = (value) => (toDate(value) ? monthFmt.format(toDate(value)) : '');
 export const weekday = (value) => (toDate(value) ? weekdayFmt.format(toDate(value)) : '');
+/** The day of the week in three or four letters. */
+export const shortDay = (key) => shortDayFmt.format(fromDayKey(key));
+/** From one day to another, as a person writes it. */
+export const fromTo = (first, last) => spanFmt.formatRange(fromDayKey(first), fromDayKey(last));
 export const num = (value) => number.format(value ?? 0);
 
 export function relative(value) {
@@ -121,5 +127,6 @@ export function until(value) {
   if (!date) return '';
   const minutes = Math.round((date.getTime() - Date.now()) / 60000);
   if (minutes < 1) return say('in a moment');
+  if (minutes >= 48 * 60) return say('in {n} day[s]', { n: Math.round(minutes / 1440) });
   return minutes < 60 ? say('in {minutes} min', { minutes }) : say('in {minutes} h', { minutes: Math.round(minutes / 60) });
 }

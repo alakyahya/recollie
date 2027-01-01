@@ -64,8 +64,9 @@ export function TaskPanel({ id }) {
         <Field label={say('Priority')}><select className="select" id="task-priority" value={form.priority} onChange={set('priority')}>{Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
         <Field label={say('Date')}><input type="date" className="input" id="task-due" value={form.due_date} onChange={set('due_date')} /></Field>
       </div>
+      {task.said_in && <p className="task-from">{say('Found in a conversation by the steward.')}{' '}<Link className="link" to={`/arsiv/konusma/${task.said_in}?tur=${task.said_turn ?? 0}`}>{say('Show where it was said')}</Link></p>}
       {form.status === 'blocked' && <Field label={say('What blocks it?')}><input className="input" id="task-blocker" value={form.blocker} onChange={set('blocker')} /></Field>}
-      <Field label="Not"><textarea className="textarea" id="task-body" value={form.body} onChange={set('body')} rows={5} /></Field>
+      <Field label={say('Note')}><textarea className="textarea" id="task-body" value={form.body} onChange={set('body')} rows={5} /></Field>
       <div className="form-actions" style={{ justifyContent: 'space-between' }}>
         {task.archived
           ? <Button size="sm" icon={RotateCcw} onClick={() => archive(false)}>{say('Take out of the archive')}</Button>

@@ -1,0 +1,180 @@
+{
+"en": [
+[
+"No login, no cookies, nothing to install",
+"No tracking and no cookies",
+"related",
+"No cookies on the site, each adds further privacy limits"
+],
+[
+"The letter goes out every week",
+"The letter goes out on Friday at 6 pm, every second week",
+"related",
+"Letter sending frequency: weekly versus every second week"
+],
+[
+"No advertising in the letter",
+"No purchases and no advertising in the game",
+"related",
+"Advertising ban; the game also bans purchases"
+],
+[
+"Large, readable letters, also on a phone",
+"Letters large enough for wet hands and bright sun",
+"same",
+"Large, readable type for use on the go"
+],
+[
+"Music only at the end of a level",
+"The game can be played without sound",
+"related",
+"Game sound: sparse music, playable without sound"
+],
+[
+"Most readers open the letter on their phone",
+"No letter is longer than one screen on a phone",
+"related",
+"Phone reading of the letter explains the one-screen limit"
+],
+[
+"One word on top: walk or wait",
+"When in doubt the page says wait",
+"related",
+"Walk-or-wait verdict; doubt defaults to wait"
+],
+[
+"June decides about every correction of a name",
+"June sees every new photo before it is public",
+"related",
+"June's approval over name corrections and new photos"
+],
+[
+"Large, readable letters, also on a phone",
+"Look at the page on a phone before it is called done",
+"related",
+"Readability on a phone: the preference and the check for it"
+],
+[
+"June sees every new photo before it is public",
+"Original photos are kept",
+"related",
+"June's photo review: she needs originals to identify species"
+],
+[
+"Every level teaches exactly one new thing",
+"No text in the levels, the picture explains",
+"related",
+"How levels teach: one new thing, shown without text"
+],
+[
+"Reeds bend in every level with wind",
+"Wind is heard and seen before it is felt",
+"related",
+"Wind cues in levels: reeds bend, wind noticed before felt"
+],
+[
+"Look at the page on a phone before it is called done",
+"Most readers open the letter on their phone",
+"related",
+"Phone reading: most readers use phones, so check there"
+],
+[
+"Every receipt goes into the budget on the same day",
+"The budget is 4,200 and does not grow",
+"related",
+"Attic Studio budget: fixed amount and how receipts are booked"
+],
+[
+"The game saves after every move",
+"Undo goes back as far as you like",
+"related",
+"Game move history: saving each move and unlimited undo"
+]
+],
+"tr": [
+[
+"Mektup her hafta çıkar",
+"Mektup iki haftada bir, cuma 18.00’de çıkar",
+"related",
+"Mektubun çıkış sıklığı; iki karar birbiriyle çelişiyor"
+],
+[
+"Mektupta reklam yok",
+"Oyunda satın alma ve reklam yok",
+"related",
+"İkisi de reklamı yasaklıyor; oyunda satın alma da yok"
+],
+[
+"Üyelik yok, çerez yok, kurulacak bir şey yok",
+"İzleme yok, çerez yok",
+"related",
+"İkisi de çerezi yasaklıyor; biri üyeliği, biri izlemeyi ekliyor"
+],
+[
+"Gönüllülerden üyelik istenmez",
+"Mektuplar üyelik istemeyen bir sayfada da durur",
+"same",
+"İkisi de ziyaretçiden üyelik istememeyi söylüyor"
+],
+[
+"Hiçbir mektup telefonda bir ekranı geçmez",
+"Okurların çoğu mektubu telefonda açıyor",
+"related",
+"Telefonda okunması, mektubun bir ekranı geçmemesini açıklıyor"
+],
+[
+"Islak elle, parlak güneşte okunacak kadar büyük harfler",
+"Yazılar büyük ve okunaklı olsun, telefonda da",
+"same",
+"İkisi de büyük ve okunaklı yazı istiyor"
+],
+[
+"Fotoğrafların aslı saklanır",
+"Her yeni fotoğrafı yayına çıkmadan Nehir görür",
+"related",
+"Nehir'in fotoğraf incelemesi; türleri saklanan asıllarla ayırıyor"
+],
+[
+"Mektuplar üyelik istemeyen bir sayfada da durur",
+"Üyelik yok, çerez yok, kurulacak bir şey yok",
+"related",
+"İkisi de sayfada üyelik istememeyi söylüyor"
+],
+[
+"Türkçe ad büyük, Latincesi altında küçük",
+"Yazılar büyük ve okunaklı olsun, telefonda da",
+"related",
+"Yazı boyutu: küçük Latince ad, büyük ve okunaklı yazı kuralını sınırlar"
+],
+[
+"Bitti demeden önce sayfaya telefonda bak",
+"Yazılar büyük ve okunaklı olsun, telefonda da",
+"related",
+"Telefonda görünüm: okunaklılık isteği ve bitirmeden telefonda kontrol"
+],
+[
+"Rüzgâr önce duyulur ve görülür, sonra hissedilir",
+"Rüzgârlı her bölümde sazlar eğilir",
+"related",
+"Rüzgârın önceden haber verilmesi: ses ve eğilen sazlar"
+],
+[
+"Ad düzeltmelerinde son söz Nehir’in",
+"Her yeni fotoğrafı yayına çıkmadan Nehir görür",
+"related",
+"Güve Atlası'nda Nehir'in onay yetkisi: fotoğraflar ve ad düzeltmeleri"
+],
+[
+"Bütçe 42.000 lira ve artmaz",
+"Her fiş aynı gün bütçeye yazılır",
+"related",
+"Tadilat bütçesi: üst sınır ve fişlerin bütçeye işlenmesi"
+],
+[
+"En üstte tek kelime: yürü ya da bekle",
+"Şüphe varsa sayfa bekle der",
+"related",
+"Yürü ya da bekle kararı: şüphede bekle denir"
+]
+]
+}

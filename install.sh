@@ -9,7 +9,7 @@
 #   --dir PATH     where to install
 #   --tar FILE     a recollie.tar.gz on this computer, instead of the download
 #   --files-only   bring the program and its packages, and leave the questions to setup.py; AGENT-INSTALL.md does it like this
-#   anything else goes to scripts/setup.py, which explains it: --yes --language --name --agents --others --secrets --ai --folders --autostart --port --no-start
+#   anything else goes to scripts/setup.py, which explains it: --yes --language --name --agents --others --secrets --ai --meaning --folders --autostart --port --no-start
 set -eu
 
 release='https://github.com/alakyahya/recollie/releases/latest/download/recollie.tar.gz'

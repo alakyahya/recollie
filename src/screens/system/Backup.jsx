@@ -1,8 +1,10 @@
 import { say } from '../../lib/lang.js';
 import React, { useRef, useState } from 'react';
 import { api, post, sendFile } from '../../lib/api.js';
-import { num } from '../../lib/format.js';
-import { Button, Dialog, Field, useToast } from '../../ui/index.jsx';
+import { at } from '../../lib/data.js';
+import { useQuery } from '../../lib/store.js';
+import { bytes, fromDayKey, longDate, num, relative } from '../../lib/format.js';
+import { Button, ConfirmButton, Dialog, Field, useToast } from '../../ui/index.jsx';
 
 const SHORTEST = 8;
 
@@ -79,5 +81,44 @@ export function OpenBackup({ children, className = 'btn' }) {
         </form>
       </Dialog>
     </>
+  );
+}
+
+/** A copy every day by itself, the last few kept, and the way back to one of them. */
+export function DailyCopies() {
+  const toast = useToast();
+  const { data } = useQuery(at.copies);
+  const [folder, setFolder] = useState(null);
+  if (!data) return null;
+  const attempt = async (work) => { try { return await work(); } catch (error) { toast(error.message, { tone: 'error' }); return null; } };
+  const change = (chosen) => attempt(() => post(at.copies, chosen));
+  const back = (name) => attempt(async () => {
+    await post(`${at.copies}/back`, { name }, { timeout: 300000 });
+    toast(say('Recollie starts again with the memory of that day…'), { timeout: 60000 });
+    await comeBack('/');
+  });
+  return (
+    <div className="stack">
+      <label className="switch plain"><input type="checkbox" checked={data.on} onChange={() => change({ on: !data.on })} />
+        <span><strong>{say('Make a copy every day by itself')}</strong><small>{data.made.length ? say('The last one is from {when}. {n} [copy is|copies are] kept.', { when: relative(data.made[0].at), n: num(data.made.length) }) : data.on ? say('The first one is made a few minutes after the start.') : say('There is no copy yet.')}</small></span></label>
+      {data.error && <p className="wrong">{data.error}</p>}
+      <details className="more">
+        <summary>{say('How many, where, and back to one of them')}</summary>
+        <div className="stack">
+          <div className="setting"><strong>{say('How many are kept')}</strong>
+            <select className="select" aria-label={say('How many are kept')} value={data.keep} onChange={(e) => change({ keep: Number(e.target.value) })}>{data.keeps.map((n) => <option key={n} value={n}>{say('The last {n}', { n })}</option>)}</select></div>
+          <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await change({ folder })) { setFolder(null); toast(say('Saved')); } }}>
+            <Field label={say('Folder')} hint={say('On another disk they also survive when this one breaks. They are not locked with a password, so choose a place only you can open.')}>
+              <input className="input" spellCheck="false" value={folder ?? data.folder} placeholder={data.place} onChange={(e) => setFolder(e.target.value)} /></Field>
+            {folder !== null && folder !== data.folder && <div className="go-on"><Button type="submit" variant="primary">{say('Save')}</Button><Button onClick={() => setFolder(null)}>{say('Cancel')}</Button></div>}
+          </form>
+          {data.made.length > 0 && <div className="rows">{data.made.map((one) => (
+            <div key={one.name} className="setting"><span><strong>{longDate(fromDayKey(one.day))}</strong><small>{bytes(one.size)}</small></span>
+              <ConfirmButton confirmLabel={say('Put the present memory aside and go back?')} onConfirm={() => back(one.name)}>{say('Go back to it')}</ConfirmButton></div>
+          ))}</div>}
+          <div><Button busy={data.running} onClick={() => attempt(async () => { await post(`${at.copies}/make`, undefined, { timeout: 600000 }); toast(say('The copy is made')); })}>{say('Make one now')}</Button></div>
+        </div>
+      </details>
+    </div>
   );
 }

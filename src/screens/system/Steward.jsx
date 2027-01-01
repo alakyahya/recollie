@@ -9,17 +9,49 @@ import { Button, ConfirmButton, Badge, Empty, Skeleton, Segmented, Field, useToa
 import { openPanel } from '../../shell/ui-state.js';
 import { Link, navigate } from '../../lib/router.js';
 
-const JOB = { inbox: say('Inbox'), projects: say('Project card'), duplicates: say('Repeated'), list: say('Project list') };
+const JOB = { inbox: say('Inbox'), projects: say('Project card'), duplicates: say('Repeated'), list: say('Project list'), contradictions: say('Contradictions'), ties: say('Connections of the atlas'), tasks: say('Tasks'), covers: say('Project covers'), week: say('The week') };
 const ACTION = {
   approve: { label: say('Approved'), tone: 'ok' },
   dismiss: { label: say('Did not take in'), tone: '' },
   merge: { label: say('Joined'), tone: 'info' },
+  replace: { label: say('Replaced'), tone: 'info' },
   fill_project: { label: say('Filled in the card'), tone: 'stamp' },
   rename_project: { label: say('Renamed'), tone: 'stamp' },
   merge_project: { label: say('Joined'), tone: 'info' },
+  task_new: { label: say('Wrote it down'), tone: 'ok' },
+  task_move: { label: say('Moved it on'), tone: 'info' },
+  cover: { label: say('Put a cover on it'), tone: 'stamp' },
   drop_project: { label: say('Taken off the list'), tone: '' },
 };
 const aboutProject = (action) => action.job === 'projects' || action.job === 'list';
+
+const OFTEN = { 1: say('Every hour'), 3: say('Every 3 hours'), 6: say('Every 6 hours'), 12: say('Every 12 hours'), 24: say('Once a day'), 72: say('Every 3 days'), 168: say('Once a week') };
+
+/** How often the background work is done; from once a day on also at what time. */
+export function HowOften({ state }) {
+  const toast = useToast();
+  const change = async (chosen) => { try { await post('/api/steward/settings', chosen); } catch (error) { toast(error.message, { tone: 'error' }); } };
+  return (
+    <span className="how-often">
+      <select className="select" aria-label={say('How often')} value={state.auto ? state.hours : 'hand'} onChange={(e) => change(e.target.value === 'hand' ? { auto: false } : { auto: true, hours: Number(e.target.value) })}>
+        {state.every.map((hours) => <option key={hours} value={hours}>{OFTEN[hours]}</option>)}
+        <option value="hand">{say('Only by hand')}</option>
+      </select>
+      {state.auto && state.hours >= 24 && (
+        <select className="select" aria-label={say('At what time')} value={state.at ?? ''} onChange={(e) => change({ at: e.target.value === '' ? null : Number(e.target.value) })}>
+          <option value="">{say('At any time')}</option>
+          {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{`${String(hour).padStart(2, '0')}:00`}</option>)}
+        </select>
+      )}
+    </span>
+  );
+}
+
+/** Starts all of it now: the new conversations find their projects, then the memory is put in order. */
+export async function workNow() {
+  await post(at.projectReading);
+  await post('/api/steward/run');
+}
 
 /** Kâhya: the background agent that decides, merges and fills in, with an undo for every action. */
 export function Steward() {
@@ -31,12 +63,9 @@ export function Steward() {
   const actions = data.actions.filter((a) => filter === 'all' || a.job === filter || (filter === 'projects' && aboutProject(a)));
   async function run() {
     try {
-      await post('/api/steward/run');
+      await workNow();
       toast(say('The steward has started'));
     } catch (error) { toast(error.message, { tone: 'error' }); }
-  }
-  async function toggle(auto) {
-    try { await post('/api/steward/settings', { auto }); } catch (error) { toast(error.message, { tone: 'error' }); }
   }
   async function undo(action) {
     try {
@@ -48,21 +77,21 @@ export function Steward() {
     <div style={{ display: 'grid', gap: 40 }}>
       <section className="steward-hero panel panel-pad">
         <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
-          <h2>{say('Steward')}{' '}{state.running ? <Badge tone="stamp" dot>{JOB[state.job] || say('at work')}</Badge> : state.auto ? <Badge tone="ok" dot>{say('Switched on')}</Badge> : <Badge>{say('Paused')}</Badge>}</h2>
-          <p style={{ maxWidth: '70ch' }}>{say('Reads new conversations, connects them to their projects and keeps the list of projects and their cards current. Every {interval_hours} hours it also decides about unclear records in the inbox and joins those that repeat a decision. It does not touch what you wrote; everything it does is listed below with its reason and can be undone with one click.', { interval_hours: state.interval_hours })}</p>
+          <h2>{say('Steward')}{' '}{state.running ? <Badge tone="stamp" dot>{JOB[state.job] || say('at work')}</Badge> : state.auto ? <Badge tone="ok" dot>{say('Switched on')}</Badge> : <Badge>{say('By hand')}</Badge>}</h2>
+          <p style={{ maxWidth: '70ch' }}>{say('Reads new conversations, connects them to their projects and keeps the list of projects and their cards current. It also decides about unclear records in the inbox and joins those that repeat a decision, and when a newer decision clearly replaces an older one, the newer one holds. It does not touch what you wrote; everything it does is listed below with its reason and can be undone with one click.')}</p>
           <span className="muted">
             {say('{part}{part2}. Model: {model}. You choose who does this work in {link}.', { part: state.last_run ? say('Last run {last_run}', { last_run: relative(state.last_run) }) : say('Has not run yet'), part2: state.auto && state.next_run ? say(', next {next_run}', { next_run: until(state.next_run) }) : '', model: state.model === 'none' ? say('Nobody') : state.model, link: <Link to="/ayarlar" className="link">{say('the settings')}</Link> })}</span>
           {state.last_error && <span className="day-art-error">{state.last_error}</span>}
         </div>
         <div className="steward-actions">
           <Button variant="primary" icon={Play} busy={state.running} onClick={run}>{say('Run now')}</Button>
-          <Segmented label={say('Runs by itself')} value={state.auto ? 'on' : 'off'} onChange={(v) => toggle(v === 'on')} items={[{ value: 'on', label: say('On') }, { value: 'off', label: say('Off') }]} />
+          <HowOften state={state} />
         </div>
       </section>
       <section className="section">
         <div className="section-head">
           <h2>{say('Steward\'s log')}</h2><span className="spacer" />
-          <Segmented label={say('Kind of work')} value={filter} onChange={setFilter} items={[{ value: 'all', label: say('All') }, { value: 'inbox', label: say('Decisions') }, { value: 'duplicates', label: say('Repeats') }, { value: 'projects', label: say('Projects') }]} />
+          <Segmented label={say('Kind of work')} value={filter} onChange={setFilter} items={[{ value: 'all', label: say('All') }, { value: 'inbox', label: say('Decisions') }, { value: 'duplicates', label: say('Repeats') }, { value: 'contradictions', label: say('Contradictions') }, { value: 'projects', label: say('Projects') }]} />
         </div>
         {actions.length ? (
           <div className="panel list">

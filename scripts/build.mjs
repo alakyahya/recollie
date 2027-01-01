@@ -8,6 +8,7 @@ const analyze = process.argv.includes('--analyze');
 const target = ['chrome111', 'edge111', 'firefox115', 'safari16.4'];
 await fs.rm('dist', { recursive: true, force: true });
 await fs.mkdir('dist/assets/fonts', { recursive: true });
+await fs.cp('assets/agents', 'dist/assets/agents', { recursive: true }); // the signs of the agents, from @lobehub/icons-static-svg (MIT)
 
 const result = await esbuild.build({
   entryPoints: { app: 'src/main.jsx', film: 'src/film/main.js' },

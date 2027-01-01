@@ -1,22 +1,24 @@
 """The covers of the project cards. Every project has one without being asked: the page makes it of the name (src/screens/projects/Cover.jsx).
-The person can write other words on it, have a picture drawn by whoever draws the days, or take a picture of their own.
+The steward looks for a picture the project already has (own_picture.py) and has one drawn where there is none, but only for projects whose cover
+the person never touched. The person can write other words on it, have a picture drawn by whoever draws the days, or take a picture of their own.
 
 A picture is made small before it is kept, and only the one in use stays. The name is never part of it: the page writes it on top when the
 person wants it there, so it can be switched on and off later.
 """
 import hashlib
 import io
+import time
 import re
 import threading
 import warnings
 
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import FileResponse
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from starlette.concurrency import run_in_threadpool
 
-from . import ai, day_art
-from .core import LOG, now
+from . import ai, day_art, domain_v2, links, own_picture
+from .core import LOG, now, source_time
 from .lang import say
 from .readcache import answer
 
@@ -25,6 +27,8 @@ STORE = None
 SIZE = (960, 600)
 LARGEST, PIXELS = 30_000_000, 80_000_000
 MOVING, FRAMES, SECONDS = (640, 400), 150, 20  # a GIF: smaller, and no more of it than this
+DRAWINGS = 2  # covers drawn in one run of the steward: each takes a minute and some of the AI plan
+SETTLED = 86400  # a project that was found today may be joined with another one tomorrow
 TYPES = {'webp': 'image/webp', 'svg': 'image/svg+xml'}
 
 # All covers stand beside each other, so they share one manner; what is in them is as different as the projects.
@@ -196,6 +200,81 @@ async def take_picture(id: str, request: Request):
         change(id, kind='picture', file=name, error='')
         return {**covers(), 'before': len(raw), 'after': len(data)}
     return await run_in_threadpool(work)
+
+
+def whole(path):
+    """A logo or an icon is not cut: it stands in the middle, on the colour of its own edge."""
+    with Image.open(path) as image:
+        seen = ImageOps.exif_transpose(image).convert('RGBA')
+    width, height = seen.size
+    edge = [seen.getpixel(at) for at in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1))]
+    if min(one[3] for one in edge) > 200:
+        ground = tuple(sum(c) // 4 for c in zip(*edge, strict=True))[:3]
+    else:  # a cut-out logo: a light one needs a dark ground, every other one a light one
+        drawn = [p for p in seen.resize((40, 40)).getdata() if p[3] > 128]
+        light = sum(.3 * r + .59 * g + .11 * b for r, g, b, _ in drawn) / max(1, len(drawn))
+        ground = (22, 24, 29) if light > 150 else (246, 244, 238)
+    made = Image.new('RGBA', SIZE, (*ground, 255))
+    scale = min(SIZE[0] * .62 / width, SIZE[1] * .62 / height)
+    small = seen.resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.LANCZOS)
+    made.alpha_composite(small, ((SIZE[0] - small.width) // 2, (SIZE[1] - small.height) // 2))
+    kept = io.BytesIO()
+    made.convert('RGB').save(kept, 'WEBP', quality=84, method=6)
+    return kept.getvalue()
+
+
+def wide(path):
+    """A picture for social networks is wider than a cover and has words up to its edges: all of it, on a soft copy of itself."""
+    with Image.open(path) as image:
+        seen = ImageOps.exif_transpose(image).convert('RGB')
+    made = ImageOps.fit(seen, SIZE).resize((SIZE[0] // 8, SIZE[1] // 8)).filter(ImageFilter.GaussianBlur(9)).resize(SIZE, Image.Resampling.BICUBIC)
+    small = seen.resize((SIZE[0], round(SIZE[0] * seen.height / seen.width)), Image.Resampling.LANCZOS)
+    made.paste(small, (0, (SIZE[1] - small.height) // 2))
+    kept = io.BytesIO()
+    made.save(kept, 'WEBP', quality=82, method=6)
+    return kept.getvalue()
+
+
+def take_own(id, folders, name=''):
+    """Puts the picture on the cover that the project has for itself. Returns where it was found."""
+    path = own_picture.find(folders, name)
+    if not path:
+        return None
+    with Image.open(path) as image:
+        form = image.width / image.height
+        cut_out = image.has_transparency_data and image.convert('RGBA').getchannel('A').getextrema()[0] < 40
+    data = whole(path) if form < 1.2 or form > 2.6 or cut_out else wide(path) if form > 1.72 else smaller(path.read_bytes())[0]
+    change(id, kind='picture', file=keep(data, 'webp'), error='')
+    return path
+
+
+def job():
+    """A cover for the projects that have none. What the person chose, also the plain cover, is never touched."""
+    touched = {r[0] for r in STORE.reader().execute('SELECT project FROM project_covers')}
+    spoken_of = {}
+    for s in STORE.sessions():
+        if s['project']:
+            spoken_of[s['project']] = max(spoken_of.get(s['project'], 0), source_time(s['last_at']))
+    without = sorted((n for n in domain_v2.entities(STORE, 'project') if n['id'] not in touched and n['title'] in spoken_of), key=lambda n: -spoken_of[n['title']])
+    from . import steward
+    changed, drawn, folders = 0, 0, links.folders(STORE)
+    for card in without:
+        try:
+            path = take_own(card['id'], folders.get(card['title'], []), card['title'])
+        except (OSError, ValueError, HTTPException, Image.DecompressionBombError) as error:
+            LOG.warning('the own picture of a project could not be used: %s', error)
+            path = None
+        if path:
+            steward.log('covers', card, 'cover', say('Its own picture was found: {name}', name=path.name), {'cover': 'usual'}, {'cover': 'picture'})
+            changed += 1
+        elif drawn < DRAWINGS and ai.available('drawing') and card.get('purpose') and time.time() - source_time(card['createdAt']) > SETTLED:
+            drawn += 1
+            change(card['id'], drawing=1, error='')
+            draw(card['id'], '')
+            if (covers()['covers'].get(card['id']) or {}).get('kind') == 'drawn':
+                steward.log('covers', card, 'cover', say('It had no picture of its own, so one was drawn.'), {'cover': 'usual'}, {'cover': 'drawn'})
+                changed += 1
+    return changed
 
 
 def draw(id, wish):

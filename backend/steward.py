@@ -5,6 +5,11 @@ Jobs, each small and bounded per run:
   projects  - fills empty project cards (purpose, next step, state) from recent work
   duplicates- finds repeated valid records inside one project and keeps one; a project is looked at again only
               after its records changed
+  ties      - which records belong together, for the atlas (atlas.py)
+  contradictions - a newer decision takes the place of an older one it speaks against, or the person is asked (contradict.py)
+  tasks     - the board: what is being worked on, comes next, is stuck or finished, read from the conversations (board.py)
+  covers    - a cover for projects without one: a picture of their own, or a drawing (project_covers.py)
+  week      - a few sentences about the week that is over (week.py)
 
 Every change is written to steward_actions with the values before and after, so the
 interface can show what the steward did and undo any single action. It never edits
@@ -18,7 +23,7 @@ from fastapi import APIRouter, Body, HTTPException
 from . import ai
 from .readcache import answer
 from .ai import AIError
-from .core import now, source_time, Conflict, unpack
+from .core import TZ, now, source_time, Conflict, unpack
 from .sources import digest, words
 from .lang import say, spoken
 
@@ -26,7 +31,8 @@ router = APIRouter(prefix='/api/steward')
 STORE = None
 STATE = {'running': False, 'job': None, 'last_run': None, 'last_error': None, 'next_run': None, 'projects_pending': 0}
 _wake = threading.Event()
-INTERVAL = 3 * 3600
+EVERY = (1, 3, 6, 12, 24, 72, 168)  # the hours between two runs that the person can choose
+USUAL = 3
 CARD_REST = timedelta(hours=24)
 
 INBOX_SYSTEM = (
@@ -77,9 +83,23 @@ def tell(**changes):
 def settings():
     path = STORE.base / 'steward-settings.json'
     try:
-        return {'auto': True, **json.loads(path.read_text(encoding='utf-8'))}
+        kept = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
-        return {'auto': True}
+        kept = {}
+    kept = {'auto': True, 'hours': USUAL, 'at': None, **(kept if isinstance(kept, dict) else {})}
+    return {**kept, 'hours': kept['hours'] if kept['hours'] in EVERY else USUAL, 'at': kept['at'] if kept['at'] in range(24) else None}
+
+
+def due(last):
+    """When work that was done then is to be done again. Once a day or less often, the person can name the hour for it: when the computer
+    is off at that time, it is done as soon as it is on again."""
+    chosen = settings()
+    if not last:
+        return datetime.now(timezone.utc)
+    if chosen['hours'] < 24 or chosen['at'] is None:
+        return last + timedelta(hours=chosen['hours'])
+    day = last.astimezone(TZ) + timedelta(days=chosen['hours'] // 24)
+    return day.replace(hour=chosen['at'], minute=0, second=0, microsecond=0).astimezone(timezone.utc)
 
 
 def log(job, note, action, reason, before, after):
@@ -260,6 +280,11 @@ def duplicate_job():
     return changed
 
 
+def others():
+    from . import atlas, board, contradict, project_covers, week
+    return (('contradictions', contradict.job), ('tasks', board.job), ('week', week.job), ('ties', atlas.job), ('covers', project_covers.job))
+
+
 JOBS = (('inbox', inbox_job), ('projects', project_job), ('duplicates', duplicate_job))
 
 
@@ -267,7 +292,7 @@ def run_once(only=None):
     summary = {}
     tell(running=True)
     try:
-        for name, job in JOBS:
+        for name, job in (*JOBS, *others()):
             if only and name != only:
                 continue
             tell(job=name)
@@ -286,18 +311,42 @@ def run_once(only=None):
 
 
 def worker():
+    turn_of_work()  # the interface can say when
     _wake.wait(300)  # Let the first scan and triage settle after start-up.
+    tried = None
     while True:
         _wake.clear()
-        if settings().get('auto') and ai.available('steward'):
+        wait = turn_of_work(tried)
+        if wait <= 0:
+            tried = datetime.now(timezone.utc)
             try:
                 run_once()
             except Exception as error:  # noqa: BLE001 - the steward must outlive any single failure
                 tell(last_error=str(error)[:300], running=False)
-        # While cards are still waiting, come back soon instead of after the full interval.
-        pause = 900 if STATE.get('projects_pending') else INTERVAL
-        tell(next_run=(datetime.now(timezone.utc) + timedelta(seconds=pause)).isoformat())
-        _wake.wait(pause)
+            wait = max(60, turn_of_work(tried))
+        _wake.wait(min(wait, 900))  # a choice in the settings wakes it, and so does a computer that slept in between
+
+
+def turn_of_work(tried=None):
+    """Seconds until the next run, and the interface hears when that is."""
+    if not settings()['auto'] or not ai.available('steward'):
+        if STATE['next_run']:
+            tell(next_run=None)
+        return 900
+    last = max((t for t in (tried, moment(STATE['last_run'])) if t), default=None)
+    # While cards are still waiting, come back soon instead of after the full interval.
+    at = last + timedelta(seconds=900) if last and STATE.get('projects_pending') else due(last)
+    if STATE['next_run'] != at.isoformat():
+        tell(next_run=at.isoformat())
+    return (at - datetime.now(timezone.utc)).total_seconds()
+
+
+def moment(text):
+    try:
+        at = datetime.fromisoformat(text)
+        return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
 
 
 # ---- API --------------------------------------------------------------------------
@@ -314,7 +363,7 @@ def overview(limit=80):
         r['before'] = json.loads(r['before'] or '{}')
         r['before'].pop('undo', None)  # everything it takes to undo this can be long, and only undo() needs it
         r['after'] = json.loads(r['after'] or '{}')
-    return {'state': {**STATE, 'auto': settings().get('auto'), 'model': ai.signature('steward'), 'interval_hours': INTERVAL // 3600}, 'available': ai.available('steward'), 'counts': counts, 'actions': rows}
+    return {'state': {**STATE, **{key: settings()[key] for key in ('auto', 'hours', 'at')}, 'every': EVERY, 'model': ai.signature('steward')}, 'available': ai.available('steward'), 'counts': counts, 'actions': rows}
 
 
 @router.post('/run')
@@ -332,7 +381,17 @@ def update(data: dict = Body(...)):
     current = settings()
     if 'auto' in data:
         current['auto'] = bool(data['auto'])
+    if 'hours' in data:
+        if data['hours'] not in EVERY or isinstance(data['hours'], bool):
+            raise HTTPException(422, say('This choice is not known.'))
+        current['hours'] = data['hours']
+    if 'at' in data:
+        if data['at'] is not None and (type(data['at']) is not int or data['at'] not in range(24)):
+            raise HTTPException(422, say('This choice is not known.'))
+        current['at'] = data['at']
     (STORE.base / 'steward-settings.json').write_text(json.dumps(current), encoding='utf-8')
+    turn_of_work()
+    _wake.set()
     STORE.changed('steward')
     return overview(1)['state']
 
@@ -348,7 +407,11 @@ def undo(action_id: int):
     before = json.loads(row['before'] or '{}')
     try:
         note = STORE.note(row['target_id'])
-        if before.get('undo'):
+        if before.get('cover'):
+            from . import project_covers
+            project_covers.change(row['target_id'], kind='usual', file='', error='')
+            changes = {}
+        elif before.get('undo'):
             from .projects import take_back
             take_back(before['undo'])
             changes = {}
@@ -365,6 +428,9 @@ def undo(action_id: int):
             changes = {**before, 'triage_locked': True}
         if changes:
             put(row['target_id'], changes, say('The person undid what the steward did.'))
+        if row['action'] == 'replace':
+            from .contradict import taken_back
+            taken_back(row['target_id'], json.loads(row['after'])['superseded_by'])
     except KeyError:
         raise HTTPException(404, say('The record no longer exists.'))
     except Conflict as error:

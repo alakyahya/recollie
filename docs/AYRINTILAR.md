@@ -47,6 +47,7 @@ Hepsi `data/` altındadır ve repoya girmez.
 | Dosya | Ne işe yarar |
 |---|---|
 | `data/settings.json` | Dil, saat dilimi, okunan ajanlar, çalışma klasörleri, hangi işi kimin yaptığı. Ayarlar ekranı bunu yazar. Anlamla aramanın ayarı (`"meaning"`) de buradadır, elle yazılır. |
+| `data/automatic-backups/` | Her gün kendiliğinden alınan yedekler. Başka klasör Ayarlar'dan seçilir. |
 | `data/profile.json` | `{"display_name": "..."}`: arayüzün sana hitabı. |
 | `data/paths.json` | `{"home", "port"}`: ana klasör ve port. `RECOLLIE_HOME` ve `RECOLLIE_PORT` ortam değişkenleri de olur. |
 | `data/lang/<kod>.json` | Bu bilgisayarda hazırlanmış bir dil. Güncellemede silinmez. |
@@ -59,15 +60,20 @@ Solda üç alan, altında projelerin, en altta ayarlar durur. Geri kalan her şe
 
 | Alan | Ne var |
 |---|---|
-| **Şimdi** (`/`) | Kaldığın iş ve sıradaki adım, onu bir ajanla sürdürme düğmesi, cevabını bekleyen soru, son öğrenilenler, öteki projelerin. |
-| **Hafıza** (`/hafiza`) | Ajanlarının bildikleri. Tek bir ajanın gözünden bakabilir, bir kaydı düzeltebilir ya da unutturabilir, hepsine yeni bir şey öğretebilirsin. Cevap bekleyen sorular, bütün kayıtlar ve bağlantı atlası da buradadır. |
-| **Geçmiş** (`/takvim`) | Ay, her günün çizimiyle; seçilen günün konuşmaları ve notu. Bütün konuşmalar, dosyalar, kişiler ve arşivlenenler buradan açılır. |
+| **Şimdi** (`/`) | Kaldığın iş ve sıradaki adım, onu bir ajanla sürdürme düğmesi, cevabını bekleyen soru (önce birbirini tutmayan kararlar, sonra belirsiz kayıtlar), son öğrenilenler, öteki projelerin. |
+| **Hafıza** (`/hafiza`) | Ajanlarının bildikleri. Tek bir ajanın gözünden bakabilir, bir kaydı düzeltebilir ya da unutturabilir, hepsine yeni bir şey öğretebilirsin. Cevap bekleyen sorular, bütün kayıtlar, kendiliğinden gelenler (`/hafiza/hatirlatma`) de buradadır. |
+| **Tüm işler** (`/projeler/isler`) | Bütün projelerin iş panosu: yapılacak, sürüyor, engelli, bitti. Kâhya konuşmaları okuyup panoyu kendisi doldurur ve ilerletir; her iş, söylendiği konuşmaya götürür. Elle de ekleyip taşıyabilirsin. |
+| **Atlas** (`/atlas`) | Kayıtların ağı. Hangi kaydın hangisiyle neden bağlı olduğu, birkaç projede birden geçen kurallar, günü gününe büyümesi; istersen tablo olarak. |
+| **Geçmiş** (`/takvim`) | Ay, her günün çizimiyle; seçilen günün konuşmaları ve notu. Haftanın özeti (`/hafta`), buradan açılır. |
+| **Bütün konuşmalar**, **Dosyalar ve arşiv** | Her ajanın konuşmaları tek listede; konuşmalarda geçen dosyalar ve arşive kaldırdıkların. İkisinin de sol menüde kendi yeri vardır. |
 | **Projeler** (`/projeler`) | Konuşmalarından bulunan projeler, liste ya da kapaklı kartlar olarak. Proje sayfasında ajanın bilerek başladığı şeyler, işler, geçerli kararlar ve konuşmalar durur. |
 | **Ayarlar** (`/ayarlar`) | Ajanlar, arka plan işleri, gizlilik, yedek, görünüm. Ajanların durumu, Kâhya, hafıza sağlığı ve depolama **Perde arkası** sayfasındadır. |
 
 `Ctrl K` her yerden aramayı açar.
 
 **Proje kapakları** aynı düzendedir: resim sağ üstte, yazı sol altta. Karttaki kalemle ya da projenin menüsündeki "Kapağı düzenle" ile yazıyı değiştirebilir, çizim için seçtiğin ajana o projeye özel bir kapak çizdirebilir ya da kendi görselini yükleyebilirsin. Görsel 960 × 600 WebP'ye küçültülüp `data/project-covers` klasörüne konur, senin dosyana dokunulmaz. GIF hareketli kalır (640 × 400, en çok 20 saniye). Çizilen ya da yüklenen kapak sol menüde projenin adının arkasında da görünür. Bilgisayarında animasyonlar kapalıysa GIF durur.
+
+Kapağına hiç dokunmadığın bir projenin kapağını kâhya seçer: önce projenin kendi klasörlerinde bir kapak, tanıtım görseli ya da logo arar (`backend/own_picture.py`; yalnız dosya adlarına ve boyutlara bakılır, hiçbir şey bilgisayardan çıkmaz), bulamazsa bir kapak çizdirir. Bir kez seçtiğin kapağa bir daha dokunmaz.
 
 Renkler sabittir, günün çiziminden etkilenmez. Açık ve koyu tema ile köpeğin iki hâli ayarlardan seçilir; köpek seçimi tarayıcı simgesini de değiştirir. Her ajanın her yerde aynı kalan tek bir rengi vardır. Yazı tipleri: Schibsted Grotesk (arayüz), Newsreader (okuma), IBM Plex Mono (veri).
 
@@ -85,10 +91,15 @@ Renkler sabittir, günün çiziminden etkilenmez. Açık ve koyu tema ile köpe�
    - Benzer ifadeleri tek kayıtta birleştirir.
    - Senin yazdığın kısa ve kalıcı kuralları onaylar.
    - Kalanları gelen kutusuna bırakır. Her karar geri alınabilir; geri aldığın kayıt bir daha otomatik değerlendirilmez.
-5. **Kâhya** (`backend/steward.py`) üç saatte bir arka planda çalışır:
+5. **Kâhya** (`backend/steward.py`) arka planda çalışır. Sıklığı Ayarlar'da seçilir: saatte bir, 3, 6 ya da 12 saatte bir, günde bir, 3 günde bir, haftada bir ya da yalnız elle; hiç seçilmediyse üç saatte bir. Proje okuma da aynı sıklığa uyar:
    - Gelen kutusunda kalan belirsiz kayıtlara, bu iş için seçtiğin yapay zekâyla karar verir.
    - Aynı kararı tekrarlayan kayıtları birleştirir; bir projeye ancak kayıtları değiştiyse yeniden bakar.
    - Boş proje kartlarını son konuşmalardan doldurur, kendi yazdıklarını en fazla günde bir günceller.
+   - Birbirini tutmayan kararları arar (`backend/contradict.py`). Yalnız yeni ya da değişen kayıtlara, en yakın komşularıyla birlikte bakar. İkisi birden geçerli olamıyorsa ve yenisi kesinse eskisi onun yerine geçmişe kalır; emin değilse Şimdi ekranında tek soru olur. Her projede geçerli bir kural hiçbir zaman kendiliğinden kaldırılmaz. “İkisi de” dediğin çift bir daha sorulmaz.
+   - İş panosunu tutar (`backend/board.py`): her projenin yeni konuşmalarını okur, yeni işi ekler, süreni, bekleyeni ve biteni yerine taşır. İlk seferde son 21 güne bakar. Senin taşıdığın, geri aldığın ya da arşivlediğin iş önce gelir.
+   - Atlasın bağlarını eler (`backend/atlas.py`): birbirine yakın kayıtları çift çift okur ve yalnız gerçekten ilgili olanları bırakır: aynı kural, ilgili kayıt ya da başka bir projeyi anlatan kayıt. Her bağın gerekçesi yazılıdır; senin kopardığın bağ geri gelmez.
+   - Kapağı olmayan projelere kapak bulur ya da çizdirir (`backend/project_covers.py`).
+   - Biten haftanın birkaç cümlesini bir kez yazar (`backend/week.py`). Sayfadaki sayılar, kararlar ve işler yapay zekâ olmadan da görünür.
    - Senin yazdığın metne dokunmaz. Her işlem Ayarlar › Perde arkası › Kâhya'da gerekçesiyle durur ve tek tıkla geri alınır.
 
 Onaylı (`Geçerli`) kayıtlar ajan bağlamına girer; incelemedekiler girmez. Eski bir ekranın yazması 409 ile reddedilir.
@@ -119,6 +130,7 @@ Seçilene ulaşılamazsa iş bekler; yerine başkası geçmez. Çağrılar sıra
 | Dosya | İçerik |
 |---|---|
 | `data/gabios.sqlite` | Kayıtlar, oturum başına güncel konuşma (sıkıştırılmış), eski kimlik eşlemeleri, konuşmaların kelime dizini, olaylar, çizimler, Kâhya günlüğü |
+| `data/automatic-backups` | Günlük yedekler: `recollie-YYYY-AA-GG.sqlite` ve resimler |
 | `data/files.sqlite` | İzin verilen köklerdeki dosyalar ve hangi dosyanın hangi bölümünde hangi kelimelerin geçtiği. Metnin kopyası tutulmaz, sonuç gösterilirken dosyanın kendisinden okunur. Teknik klasörler (node_modules, .venv, .git…) hiç kaydedilmez; üretilmiş ya da 2 MB üstü metinler yalnızca adıyla durur. Türetilmiştir, silinirse yeniden kurulur. |
 | `data/calendar.sqlite` | Tarihli mesajlar (türetilmiş, oturum başına güncellenir) |
 | `data/service.log` | Servisin günlüğü: ne zaman başladığı, ne zaman ve neden durduğu |
@@ -127,6 +139,14 @@ Seçilene ulaşılamazsa iş bekler; yerine başkası geçmez. Çağrılar sıra
 Klasörler sürekli taranmaz; neyin değiştiğini Windows'un kendi değişiklik günlüğü (NTFS) söyler. Yazılan bir konuşma birkaç saniye içinde, değişen bir dosya beş dakika içinde dizine girer. Bütün klasörler yalnız günde bir kez baştan sona gezilir.
 
 Bakım her saat kendiliğinden çalışır. Değişen konuşmaların kopyasını yeniler, eksik kopyayı tamamlar, eski tarama olaylarını budar ve SQLite günlüklerini küçültür. Ayarlar › Perde arkası › Depolama her dosyanın boyutunu gösterir.
+
+### Günlük yedek
+
+Servis her gün veritabanının tam bir kopyasını alır (`backend/copies.py`, SQLite `vacuum into`), sağlam olduğunu denetler ve ancak ondan sonra en eskisini siler. Varsayılan olarak son 5 yedek durur; 3, 5, 7, 14 ya da 30 seçilebilir. Diskte yer yoksa yedek alınmaz ve Ayarlar bunu söyler. Klasördeki başka dosyalara dokunulmaz.
+
+Kopyalar parolasızdır; başka bir klasör seçersen yalnız senin açabildiğin bir yer seç. Aynı diskteki yedek, disk bozulursa kurtarmaz. Geri dönünce şimdiki hafıza önce kenara konur, servis yeniden başlar.
+
+Bir konuşmayı unutturunca eski yedeklerde kalır; unutturma penceresindeki kutu, içinde o konuşma olmayan yeni bir yedek alıp eskileri siler.
 
 ## Ajanların işleyişi
 
@@ -137,6 +157,20 @@ Ajanlar MCP (`scripts/memory_mcp.py`, 10 araç) ya da komut satırıyla bağlan�
 ```
 
 Proje verilmezse sorunun içinde geçen proje adı kullanılır (“Gece Treni vagon rengi” gibi); iki proje birden geçiyorsa ya da hiçbiri geçmiyorsa bütün projelere bakılır. Cevaptaki `project` hangisinin kullanıldığını söyler.
+
+**Hafıza kendiliğinden gelir.** `scripts/connect.py`, Claude Code'a (`.claude/settings.json`) ve Codex'e (`.codex/hooks.json`) iki kanca yazar: oturum başında genel kurallar ve projenin nerede kaldığı (amaç, sıradaki adım, açık işler, son konuşmanın sonu, son kararlar), her mesajda da yalnız açıkça uyan kayıtlar eklenir (`scripts/recall_hook.py`, `Store.recall`, `backend/standing.py`). Projenin hangisi olduğu oturumdan ya da o klasörde daha önce yapılan konuşmalardan anlaşılır; anlaşılmazsa eşik yükselir ve en çok bir kayıt gelir. Servis kapalıysa ya da gecikirse kanca sessizce çekilir, mesajın gider. Codex yeni kancaları sen `/hooks` ile onaylayınca çalıştırır. Kapatmak: Ayarlar › Hafıza kendiliğinden gelsin.
+
+Öteki ajanlar aynı şeyi kendi biçimlerinde alır. Bu kancalar ajanların belgelerine göre yazıldı ve testlerle denendi, gerçek programların içinde henüz denenmedi:
+
+| Ajan | Yazılan yer |
+|---|---|
+| Cursor | `.cursor/hooks.json` |
+| Copilot | `.copilot/hooks/recollie.json` |
+| Antigravity | `.gemini/config/hooks.json` |
+| Hermes | `config.yaml` içinde `hooks.pre_llm_call`; kendi kancaların varsa eklenmez |
+| OpenCode 1 | `.config/opencode/plugins/recollie.js`; 2. sürüm için belgelenmiş bir yol yok |
+
+**İşe yaradı mı?** Kendiliğinden verilen her kayıt yazılır (`backend/told.py`). On dakika sonra cevaba bakılır: yalnız o kaydın getirebileceği kelimeler ya da sayılar geçiyorsa iz bırakmış sayılır. Bu bir işarettir, kanıt değildir. “İlgisizdi” dediğin kayıt için eşik 0,2 yükselir; dört kez iz bırakmadan gelen de geri tutulur; bir ayda birden fazla ilgisiz olursa eşik herkes için biraz yükselir. Ajan sorarsa kayıt yine bulunur.
 
 Kayıtlar yalnız kelimeyle değil, anlamıyla da bulunur: bunun için bu bilgisayardaki Ollama'da küçük bir model çalışır (`ollama pull embeddinggemma`, 621 MB, ekran kartını kullanmaz). Model ya da Ollama yoksa arama kelimelerle sürer. `data/settings.json` içinde `"meaning": true` Ollama kapalıysa onu da başlatır, `false` anlam aramasını kapatır.
 

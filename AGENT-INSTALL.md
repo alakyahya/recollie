@@ -56,8 +56,8 @@ Ask these together, in one message. Suggest the defaults, and do not guess the a
 3. **Passwords and keys.** May passwords and keys that stand in their conversations be saved in the memory? `hide` cuts them out before anything is saved, `keep` leaves them in, readable for every connected agent. Recommend `hide`. This can be changed later in the settings; what was cut out until then does not come back by itself.
 4. **Background work.** Who should do it: Claude, Codex, Antigravity, Ollama, or nobody? There are three kinds, and each can have somebody else:
    - `projects`: finds the user's projects in the conversations
-   - `steward`: keeps the records in order
-   - `drawing`: draws a picture for every day of the calendar, and covers for projects when the user asks for one
+   - `steward`: keeps the records in order, notices decisions that contradict each other, keeps the task board up to date after the conversations, checks which records in the atlas really belong together, and writes the few sentences of the weekly page
+   - `drawing`: draws a picture for every day of the calendar, and covers for projects that have no picture of their own
 
    Say that parts of their conversations go to whoever is chosen and count towards their plan there, and that only Ollama's local models stay on the computer. Small local models sort badly and can hardly draw. Recollie works without all this. Default: nobody.
 5. **Start.** Should it start when they sign in to the computer? Default: yes.
@@ -68,7 +68,7 @@ Do not ask for a folder. Conversations are found without one. If the user wants 
 
 ## 4. Another language
 
-If the user's language is not in the list, translate it now. [docs/LANGUAGES.md](docs/LANGUAGES.md) says how: one command makes a file with every text, you fill it in, another command checks it. It is about 1,350 short texts, so tell the user that this takes a while. If they would rather start at once, install in English and translate afterwards.
+If the user's language is not in the list, translate it now. [docs/LANGUAGES.md](docs/LANGUAGES.md) says how: one command makes a file with every text, you fill it in, another command checks it. It is about 1,500 short texts, so tell the user that this takes a while. If they would rather start at once, install in English and translate afterwards.
 
 ## 5. The chosen assistants
 
@@ -86,7 +86,7 @@ If it is not `ready`, open its sign-in. A window opens, and the user signs in th
 
 An Ollama that was chosen for the background work also needs a model, for example `ollama pull qwen3:8b` (about 5 GB; ask first).
 
-If Ollama is installed, whatever it was chosen for, offer the search by meaning: `ollama pull embeddinggemma` (about 620 MB; ask first). With it the memory also finds records that say the same in other words. Nothing leaves the computer, and Recollie notices the model by itself.
+If Ollama is installed, whatever it was chosen for, offer the search by meaning: add `--meaning yes` to the command below, which fetches `embeddinggemma` (about 620 MB; ask first). With it the memory also finds records that say the same in other words. Nothing leaves the computer, and Recollie notices the model by itself.
 
 ## 6. Set it up
 
@@ -104,6 +104,7 @@ If Ollama is installed, whatever it was chosen for, offer the search by meaning:
 | `--name` | What the interface calls the user |
 | `--folders` | `none`, or folders separated by semicolons |
 | `--autostart` | `yes`, `no` |
+| `--meaning` | `yes` fetches the small model for the search by meaning and needs Ollama; `no` |
 | `--port` | Only if 8790 is taken |
 
 What you leave out keeps its value on an existing install. On a new one it gets the default from step 3.
@@ -120,9 +121,12 @@ It prints JSON. The install is good when `ok` is `true`, the chosen agents are `
 
 - The address: the `page` value from the check. It is also among the programs of the computer as **Recollie**.
 - Which agents were connected, and that open agents, you included, have to be restarted before they see the memory tools.
+- The memory also looks at each message by itself and adds a record when one clearly fits; a new session begins with where the project stands. This works in Claude Code, Codex, Cursor, Copilot, Antigravity, Hermes and OpenCode 1. Two of them run such a hook only after the user approves it: Codex with `/hooks` in the terminal or **Settings > Hooks** in the app, Hermes with the question it asks by itself. If the result for an agent says that the memory comes only when the agent asks, tell the user that. **Settings → Bring the memory by itself** turns it off.
+- How often the background work runs is chosen in **Settings**. Recollie says when there is a new version; `scripts\setup.py --back` returns to the one before.
 - Who does which background work, and that all of this can be changed under **Settings**. Claude can also work with an API key; the user enters it there.
+- What fills by itself once somebody does the background work: the projects, the task board (**All tasks**), the connections in the **Atlas** and the covers of the projects. What the user changes there by hand is kept.
 - That the first reading of their history can take a few minutes.
-- That single projects, folders and conversations can be kept out under **Settings → Privacy**, and that an encrypted backup for another computer is made there, too.
+- That single projects, folders and conversations can be kept out under **Settings → Privacy**, and that an encrypted backup for another computer is made there, too. A copy of the memory is made every day by itself and the last five are kept; they are not encrypted, and they can go to another disk in **Settings → Your data**.
 - That `uninstall.bat` (`./uninstall.sh` on macOS and Linux) in the install folder takes everything out of their agents again.
 
 ## Rules

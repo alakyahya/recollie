@@ -105,6 +105,14 @@ class DaySummaryTests(unittest.TestCase):
         self.assertEqual([t['id'] for t in result['remaining']['historical']['items']], ['finished-later'])
         self.assertEqual([t['id'] for t in result['remaining']['current']['items']], ['current-only'])
 
+    def test_what_the_steward_moves_to_done_was_finished_that_day(self):
+        task = self.note('kept', entity_type='task', properties={'status': 'done'})
+        self.revision(task, 1, '2026-09-29T12:00:00+00:00', 'doing', 'Kâhya')
+        self.revision(task, 2, '2026-09-30T12:00:00+00:00', 'done', 'Kâhya')
+        old = self.note('found-done', entity_type='task', properties={'status': 'done'})  # written down later: nobody knows its day
+        self.revision(old, 1, '2026-09-30T12:00:00+00:00', 'done', 'Kâhya')
+        self.assertEqual([t['id'] for t in self.get()['tasks']['completed']['items']], ['kept'])
+
     def test_a_task_opened_again_the_same_day_is_not_finished(self):
         task = self.note('reopened', entity_type='task', properties={'status': 'todo'})
         for number, (hour, status) in enumerate([('08', 'todo'), ('10', 'done'), ('11', 'todo')], 1):

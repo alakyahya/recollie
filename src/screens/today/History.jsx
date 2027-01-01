@@ -63,6 +63,7 @@ export function History() {
         <div className="history-tools">
           <IconButton icon={ChevronLeft} label={say('Previous month')} onClick={() => turn(-1)} />
           <IconButton icon={ChevronRight} label={say('Next month')} disabled={month >= today.slice(0, 7)} onClick={() => turn(1)} />
+          <Link to={`/hafta?gun=${day || today}`} className="btn">{say('The week on one page')}</Link>
           <MotionButton shown={Object.values(art).some((a) => a.animated)} />
           <select className="select" aria-label={say('Only one project')} value={project} onChange={(e) => setParams({ proje: e.target.value })}>
             <option value="">{say('All projects')}</option>
@@ -85,7 +86,6 @@ export function History() {
         </div>
         {day ? <DayTalks key={day} day={day} project={project} art={art[day]} /> : data && <p className="row-empty">{say('Nothing was recorded in this month.')}</p>}
       </div>
-      <p className="known-more"><Link to="/arsiv" className="link">{say('All conversations')}</Link><Link to="/arsiv/dosyalar" className="link">{say('Files')}</Link><Link to="/arsiv/kisiler" className="link">{say('People')}</Link><Link to="/arsiv/arsivlenenler" className="link">{say('Archived things')}</Link></p>
     </div>
   );
 }

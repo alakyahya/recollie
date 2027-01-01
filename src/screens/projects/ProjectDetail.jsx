@@ -12,7 +12,7 @@ import { GoOn } from '../../ui/goon.jsx';
 import { ConversationList, Yours } from '../../ui/conversations.jsx';
 import { opens, openComposer } from '../../shell/ui-state.js';
 import { usePrefs, setPrefs } from '../../shell/prefs.js';
-import { TaskBoard } from './TaskBoard.jsx';
+import { Kept, TaskBoard } from './TaskBoard.jsx';
 import { CoverEditor } from './CoverEditor.jsx';
 import { ChooseProject, moveConversations } from './ChooseProject.jsx';
 
@@ -38,6 +38,7 @@ export function ProjectDetail({ id }) {
         <div className="row"><h1>{PARTS[part]}</h1>{part === 'tasks' && <div className="actions"><Button variant="primary" onClick={() => openComposer('task', { project_id: id })}>{say('Add a task')}</Button></div>}</div>
       </header>
       {part === 'card' && <Card project={project} folders={data.folders} />}
+      {part === 'tasks' && <Kept />}
       {part === 'tasks' && <TaskBoard tasks={tasks} projectId={id} showProject={false} />}
       {part === 'records' && <ProjectRecords notes={data.notes} project={project} />}
       {part === 'conversations' && <ProjectConversations project={project} total={data.conversation_count} />}
@@ -114,7 +115,7 @@ function Todo({ project, tasks }) {
   const [title, setTitle] = useState('');
   const live = tasks.filter((t) => !t.archived);
   const open = live.filter((t) => t.status !== 'done').sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'));
-  const done = live.filter((t) => t.status === 'done').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 3);
+  const done = live.filter((t) => t.status === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 3);
   const attempt = async (work) => { try { await work(); } catch (error) { toast(error.message, { tone: 'error' }); } };
   const flip = (t) => attempt(() => patch(at.task(t.id), { properties: { status: t.status === 'done' ? 'todo' : 'done' }, expectedRevision: t.revision }));
   const add = (event) => { event.preventDefault(); if (title.trim()) attempt(async () => { await post('/api/v2/tasks', { title: title.trim(), properties: { project_id: project.id, status: 'todo' } }); setTitle(''); }); };

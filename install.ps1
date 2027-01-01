@@ -11,7 +11,7 @@ param(
     [switch]$Yes,                         # ask nothing
     [switch]$FilesOnly,                   # bring the program and its packages, and leave the questions to setup.py; AGENT-INSTALL.md does it like this
     # The answers; scripts\setup.py explains them.
-    [string]$Language, [string]$Name, [string]$Agents, [string]$Ai, [string]$Folders,
+    [string]$Language, [string]$Name, [ValidateSet('', 'yes', 'no')][string]$Meaning = '', [string]$Agents, [string]$Ai, [string]$Folders,
     [ValidateSet('', 'yes', 'no')][string]$Autostart = '',
     [int]$Port,
     [switch]$NoStart
@@ -124,7 +124,7 @@ function Install-Recollie {
         $answers = @('scripts\setup.py')
         if ($Yes) { $answers += '--yes' }
         if ($NoStart) { $answers += '--no-start' }
-        foreach ($pair in @('language', $Language), @('name', $Name), @('agents', $Agents), @('ai', $Ai), @('folders', $Folders), @('autostart', $Autostart)) {
+        foreach ($pair in @('language', $Language), @('name', $Name), @('agents', $Agents), @('ai', $Ai), @('meaning', $Meaning), @('folders', $Folders), @('autostart', $Autostart)) {
             if ($pair[1]) { $answers += "--$($pair[0])=$($pair[1])" }
         }
         if ($Port) { $answers += "--port=$Port" }

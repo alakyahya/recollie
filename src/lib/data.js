@@ -25,6 +25,7 @@ export const at = {
   people: '/api/v2/people',
   archived: '/api/v2/archive',
   relationships: '/api/v2/relationships',
+  atlas: '/api/v3/atlas',
   agents: '/api/v2/agent-activity',
   health: '/api/v2/memory-health',
   steward: '/api/steward',
@@ -32,6 +33,7 @@ export const at = {
   sources: address('/api/v3/sources', { limit: 200 }),
   ai: '/api/v3/ai',
   settings: '/api/v3/settings',
+  program: '/api/v3/program',
   drawing: '/api/day-art/status',
   recent: address('/api/conversation-list', { limit: 30 }),
   /** The newest conversations the person wrote in themselves. */
@@ -40,6 +42,12 @@ export const at = {
   learned: '/api/v3/learned',
   goOn: '/api/v3/continue',
   forgotten: '/api/v3/forgotten',
+  contradictions: '/api/v3/contradictions',
+  told: '/api/v3/told',
+  toldOf: (key) => `/api/v3/told/record/${id(key)}`,
+  copies: '/api/v3/copies',
+  weeks: '/api/v3/week',
+  week: (day) => `/api/v3/week/${day}`,
   handoff: (key) => `/api/v3/projects/${id(key)}/handoff`,
   cameOf: (hash) => `/api/v3/conversations/${hash}/records`,
   project: (key) => `/api/v2/projects/${id(key)}`,
@@ -71,7 +79,6 @@ export const INBOX = at.records({ status: 'İncelemede', limit: 200 });
 export const KNOWN = at.records({ status: 'Geçerli', limit: 1000 });
 /** What came into the memory last. */
 export const NEWEST = at.records({ status: 'Geçerli', sort: 'created', limit: 12 });
-export const ATLAS = at.records({ limit: 1000 });
 export const ARCHIVED_RECORDS = at.records({ lifecycle: 'archived', limit: 200 });
 
 /** The filters the record list reads from the page's address. */
@@ -90,6 +97,9 @@ export const dayPath = (day) => `/gun/${day}`;
 /** The day the history shows beside its month: the chosen one, or the last one of the month. */
 export const historyDay = (search) => (/^\d{4}-\d{2}-\d{2}$/.test(search.get('gun') || '') ? search.get('gun') : null);
 
+/** The Monday of the week that is reviewed: the one of the chosen day, or of today. */
+export const reviewWeek = (search) => weekOf(/^\d{4}-\d{2}-\d{2}$/.test(search.get('gun') || '') ? search.get('gun') : dayKey())[0];
+
 function dayPage(day) {
   const months = [...new Set(weekOf(day).map((d) => d.slice(0, 7)))];
   return [at.day(day), at.art(day), ...months.flatMap((m) => [at.counts(m), at.arts(m)]), at.messages(day), at.cover(day), at.workspace,
@@ -97,28 +107,30 @@ function dayPage(day) {
 }
 
 const SCREENS = [
-  ['/', () => [at.workspace, at.projectStats, at.mine, at.goOn, INBOX, NEWEST]],
+  ['/', () => [at.workspace, at.projectStats, at.mine, at.goOn, INBOX, NEWEST, at.contradictions, at.told]],
   ['/gun/:day', ({ day }) => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? dayPage(day) : [])],
   ['/takvim', (_, search) => [at.month(calendarMonth(search)), at.drawing, at.learned, at.year(calendarMonth(search).slice(0, 4)), ...(historyDay(search) ? [at.day(historyDay(search))] : calendarMonth(search) === dayKey().slice(0, 7) ? [at.day(dayKey())] : [])]],
+  ['/hafta', (_, search) => [at.week(reviewWeek(search)), at.weeks]],
   ['/projeler', () => [at.workspace, at.projectStats, at.projectReading]],
-  ['/projeler/isler', () => [at.workspace]],
+  ['/projeler/isler', () => [at.workspace, at.steward]],
   ['/projeler/:id', (params, search) => [at.project(params.id), at.workspace, ...(search.get('sekme') === 'conversations' ? [at.conversations(projectConversations(params.id, search))]
-    : search.get('sekme') ? [] : [at.goOn, at.handoff(params.id), at.conversations(lastConversations(params.id))])]],
+    : search.get('sekme') === 'tasks' ? [at.steward] : search.get('sekme') ? [] : [at.goOn, at.handoff(params.id), at.conversations(lastConversations(params.id))])]],
   ['/hafiza', () => [KNOWN, at.readers]],
   ['/hafiza/bekleyen', () => [INBOX, at.triage(1), at.triage(300)]],
   ['/hafiza/kayitlar', (_, search) => [at.records({ ...recordFilters(search), limit: 60 })]],
-  ['/hafiza/atlas', () => [ATLAS, at.relationships]],
+  ['/hafiza/hatirlatma', () => [at.told]],
+  ['/atlas', () => [at.atlas]],
+  ['/hafiza/atlas', () => [at.atlas]],
   ['/arsiv', (_, search) => [at.conversations({ ...conversationFilters(search), query: search.get('q') || '', limit: 40 })]],
   ['/arsiv/konusma/:hash', ({ hash }) => [at.conversation(hash), at.cameOf(hash), at.goOn]],
   ['/arsiv/dosyalar', () => [at.files({ query: '', status: '', offset: 0 })]],
-  ['/arsiv/kisiler', () => [at.people]],
   ['/arsiv/arsivlenenler', () => [at.archived, ARCHIVED_RECORDS]],
   ['/sistem', () => [at.agents]],
   ['/sistem/kahya', () => [at.steward]],
-  ['/sistem/saglik', () => [at.health, at.triage(1)]],
+  ['/sistem/saglik', () => [at.health, at.triage(1), at.contradictions]],
   ['/sistem/depolama', () => [at.storage]],
   ['/sistem/kaynaklar', () => [at.sources]],
-  ['/ayarlar', () => [at.ai, at.settings, at.drawing, at.forgotten, at.agents]],
+  ['/ayarlar', () => [at.ai, at.settings, at.drawing, at.forgotten, at.agents, at.steward, at.program, at.copies]],
   ['/merhaba', () => [at.workspace, at.projectStats, at.projectReading, at.goOn, at.ai, INBOX]],
 ];
 /** A file is named by its path, or by its path and the part to open: C:\\notlar\\plan.md:3 */
@@ -127,7 +139,7 @@ export function filePart(name) {
   return [path, Number(part || 0)];
 }
 const PANELS = {
-  record: (key) => [at.record(key)],
+  record: (key) => [at.record(key), at.toldOf(key)],
   task: (key) => [at.task(key), at.projects],
   person: (key) => [at.person(key)],
   file: (name) => [at.file(...filePart(name))],

@@ -110,7 +110,7 @@ def task_sections(store, start, end):
             AND (r.at>=? OR r.revision=(SELECT MAX(p.revision) FROM note_revisions p
                 WHERE p.note_id=r.note_id AND p.at<?)
                 OR r.revision=(SELECT MAX(p.revision) FROM note_revisions p
-                WHERE p.note_id=r.note_id AND p.at<? AND p.actor IN ('user','Obsidian')))
+                WHERE p.note_id=r.note_id AND p.at<? AND p.actor IN ('user','Obsidian','Kâhya')))
             ORDER BY r.note_id,r.revision''',
             (*current, end.isoformat(), start.isoformat(), start.isoformat(), start.isoformat())):
         stamp = instant(row['at'])
@@ -130,8 +130,8 @@ def task_sections(store, start, end):
         latest = None
         finished = None
         for row, snapshot, stamp in snapshots:
-            # Baselines help verify a transition but imports never establish its day.
-            if row['actor'] in ('user', 'Obsidian'):
+            # Baselines help verify a transition but imports never establish its day. The steward keeps the board (board.py).
+            if row['actor'] in ('user', 'Obsidian', 'Kâhya'):
                 if start <= stamp < end:
                     if snapshot.get('properties', {}).get('status') != 'done':
                         finished = None  # opened again, for example with "Geri al"

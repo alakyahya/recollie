@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Copy, LogIn } from 'lucide-react';
+import { Copy, LogIn, Play } from 'lucide-react';
 import { LOCALE, say } from '../../lib/lang.js';
 import { useQuery } from '../../lib/store.js';
 import { at } from '../../lib/data.js';
 import { post } from '../../lib/api.js';
 import { Link } from '../../lib/router.js';
-import { num, relative } from '../../lib/format.js';
+import { num, relative, until } from '../../lib/format.js';
 import { Button, Badge, Dialog, Field, Skeleton, ErrorNotice, useToast } from '../../ui/index.jsx';
 import { DOGS } from '../../shell/brand.js';
 import { Dog } from '../../shell/Brand.jsx';
 import { usePrefs, setPrefs } from '../../shell/prefs.js';
-import { ClaudeKey, DrawingJobs } from './Steward.jsx';
-import { MakeBackup, OpenBackup, comeBack } from './Backup.jsx';
+import { ClaudeKey, DrawingJobs, HowOften, workNow } from './Steward.jsx';
+import { DailyCopies, MakeBackup, OpenBackup, comeBack } from './Backup.jsx';
 
 export const JOBS = [
   ['projects', say('Finding your projects'), say('Which conversation belongs to which project, and what comes next there')],
@@ -75,6 +75,12 @@ function Agents({ data }) {
         ))}
         {!here.length && <p className="row-empty">{say('None of the agents that Recollie knows is on this computer.')}</p>}
       </div>
+      {data.agents.some((a) => a.connected && ['claude', 'codex', 'cursor', 'copilot', 'antigravity', 'opencode', 'hermes'].includes(a.id)) && (
+        <label className="switch plain"><input type="checkbox" checked={data.unasked} disabled={busy} onChange={() => answer({ unasked: !data.unasked }, say('Saved'))} />
+          <span><strong>{say('Bring the memory by itself')}</strong><small>{data.unasked
+            ? say('With each of your messages, Recollie looks whether something in the memory clearly fits, and hands it over. When nothing does, it says nothing.')
+            : say('An agent gets something from the memory only when it asks.')}</small></span></label>
+      )}
       {changed && <div className="go-on"><Button variant="primary" busy={busy} onClick={async () => { const done = await answer({ agents: now }); if (done) setWanted(null); }}>{say('Save')}</Button><Button onClick={() => setWanted(null)} disabled={busy}>{say('Leave it as it was')}</Button><span className="muted">{say('Recollie starts again for this; that takes a few seconds.')}</span></div>}
       {!changed && here.some((a) => a.read && a.connects && !a.connected) && <div className="go-on"><Button busy={busy} onClick={() => answer({ agents: chosen }, say('The memory is connected. Restart the agent so that it sees it.'))}>{say('Give them the memory')}</Button></div>}
       {data.others.length > 0 && <>
@@ -107,6 +113,7 @@ function Assistants() {
   const copy = useCopy();
   const { data, error, reload } = useQuery(at.ai);
   const { data: art } = useQuery(at.drawing);
+  const { data: steward } = useQuery(at.steward);
   const [busy, setBusy] = useState(false);
   if (!data) return <Part title={say('Background work')}>{error ? <ErrorNotice error={error} onRetry={reload} /> : <Skeleton rows={3} />}</Part>;
   const { jobs, providers } = data;
@@ -128,6 +135,15 @@ function Assistants() {
             </div>
           );
         })}
+        {steward && (
+            <div className="setting">
+              <span><strong>{say('How often')}</strong><small>{steward.state.auto
+                ? say('Your conversations are collected all the time, without any AI. This is about the work above, and every time uses a little of your AI plan.')
+                : say('Your conversations are still collected, but projects and order wait until you press the button.')}</small>
+                <small>{[steward.state.last_run && say('Last run {last_run}', { last_run: relative(steward.state.last_run) }), steward.state.next_run && say('next {next_run}', { next_run: until(steward.state.next_run) })].filter(Boolean).join(', ')}</small></span>
+              <span className="how-often"><HowOften state={steward.state} /><Button icon={Play} busy={steward.state.running} onClick={() => change(workNow, say('The steward has started'))}>{say('Run now')}</Button></span>
+            </div>
+        )}
       </div>
       {jobs.projects.provider === NOBODY && <p className="muted">{say('Without somebody to find the projects, every work folder counts as one.')}</p>}
       <details className="more">
@@ -278,6 +294,7 @@ function Yours({ data }) {
   return (
     <Part id="data" title={say('Your data')} about={counts && say('{n} conversation[s] and {records}. A backup can be opened on another computer.', { n: num(counts.conversations), records: say('{n} record[s]', { n: num(counts.accepted ?? counts.records ?? 0) }) })}>
       <div className="go-on"><MakeBackup /><OpenBackup /><a className="btn" href="/api/v3/export" download>{say('Records as Markdown')}</a></div>
+      <DailyCopies />
       <details className="more">
         <summary>{say('Find files in a work folder, too')}</summary>
         <div className="stack">
@@ -290,12 +307,44 @@ function Yours({ data }) {
         <summary>{say('Is something wrong?')}</summary>
         <div className="stack">
           <p>{say('Here you see what happens in the background:')}</p>
-          <p className="known-more"><Link className="link" to="/sistem">{say('What the agents asked')}</Link><Link className="link" to="/sistem/saglik">{say('Health of the memory')}</Link><Link className="link" to="/sistem/kahya">{say('What the steward did')}</Link><Link className="link" to="/sistem/kaynaklar">{say('Which files are read')}</Link><Link className="link" to="/sistem/depolama">{say('How much space it takes')}</Link></p>
+          <p className="known-more"><Link className="link" to="/sistem">{say('What the agents asked')}</Link><Link className="link" to="/hafiza/hatirlatma">{say('What came by itself')}</Link><Link className="link" to="/sistem/saglik">{say('Health of the memory')}</Link><Link className="link" to="/sistem/kahya">{say('What the steward did')}</Link><Link className="link" to="/sistem/kaynaklar">{say('Which files are read')}</Link><Link className="link" to="/sistem/depolama">{say('How much space it takes')}</Link></p>
           <p>{say('An agent without the memory tools can ask with this command:')}</p>
           <code className="code-line">{command}</code>
           <div><Button size="sm" icon={Copy} onClick={() => copy(command)}>{say('Copy the command')}</Button></div>
         </div>
       </details>
+    </Part>
+  );
+}
+
+/** The version, whether there is a newer one, and the model that searches by meaning. */
+function Program() {
+  const toast = useToast();
+  const copy = useCopy();
+  const { data } = useQuery(at.program);
+  if (!data) return null;
+  const change = async (chosen, where = at.program) => { try { await post(where, chosen); } catch (error) { toast(error.message, { tone: 'error' }); } };
+  const command = (title, text) => <div className="stack"><span>{title}</span><code className="code-line">{text}</code><div><Button size="sm" icon={Copy} onClick={() => copy(text)}>{say('Copy the command')}</Button></div></div>;
+  const found = { there: say('A record is found although no word of your question is in it. The model runs on this computer.'),
+    missing: say('Now only the words are searched. With a small model (about 620 MB, fetched once) Recollie also finds what means the same. It runs on this computer.'),
+    away: say('Now only the words are searched, because Ollama is not running.'),
+    none: say('Now only the words are searched. With Ollama, a free program from ollama.com, Recollie also finds what means the same.') };
+  return (
+    <Part id="program" title={say('This program')} about={say('Recollie {version}', { version: data.version })}>
+      {data.newer
+        ? <div className="stack"><p><strong>{say('Version {version} is there.', { version: data.newest })}</strong>{' '}<a className="link" href={data.page} target="_blank" rel="noreferrer">{say('What is new')}</a></p>
+          {data.update ? command(say('This command updates it. Your data and answers stay, and the version you have now is kept.'), data.update) : <p className="muted">{say('This is a git checkout: git pull, then run the installer in it.')}</p>}</div>
+        : data.newest && data.updates && <p>{say('This is the newest version.')}</p>}
+      <label className="switch plain"><input type="checkbox" checked={data.updates} onChange={() => change({ updates: !data.updates })} />
+        <span><strong>{say('Tell me about new versions')}</strong><small>{say('Once a day GitHub is asked for the newest version. Nothing about you goes with it, and nothing is installed by itself.')}</small></span></label>
+      {data.model !== 'none' && (
+        <label className="switch plain"><input type="checkbox" checked={data.meaning} onChange={() => change({ meaning: !data.meaning })} />
+          <span><strong>{say('Search by meaning, too')}</strong><small>{data.meaning ? found[data.model] : say('Only the words of your question are searched.')}</small></span></label>
+      )}
+      {data.model === 'none' && <p className="muted">{found.none}</p>}
+      {data.meaning && data.model === 'missing' && <div className="go-on"><Button busy={data.getting !== null} onClick={() => change({}, `${at.program}/model`)}>{data.getting !== null ? say('Fetching the model, {n}%', { n: Math.round(data.getting * 100) }) : say('Get the model')}</Button></div>}
+      {data.error && <p className="wrong">{data.error}</p>}
+      {data.back && <details className="more"><summary>{say('Go back to the version from before')}</summary>{command(say('When something is worse after an update, this command brings the earlier version back. Your records stay as they are.'), data.back)}</details>}
     </Part>
   );
 }
@@ -306,7 +355,7 @@ export function Settings() {
     <div className="page" lang={LOCALE}>
       <header className="page-head"><h1>{say('Settings')}</h1></header>
       <div className="settings">
-      {!data ? (error ? <ErrorNotice error={error} onRetry={reload} /> : <Skeleton rows={8} />) : <div><Agents data={data} /><Assistants /><Privacy data={data} /><Appearance data={data} /><Yours data={data} /></div>}
+      {!data ? (error ? <ErrorNotice error={error} onRetry={reload} /> : <Skeleton rows={8} />) : <div><Agents data={data} /><Assistants /><Privacy data={data} /><Appearance data={data} /><Yours data={data} /><Program /></div>}
       </div>
     </div>
   );

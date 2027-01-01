@@ -33,7 +33,7 @@ def answers(app, home):
     import drawings
     import story as english
     from fastapi.testclient import TestClient
-    from backend import calendar_index, core, day_art, file_catalog, lang, project_covers, server
+    from backend import board, calendar_index, core, day_art, file_catalog, lang, memory_v2, program, project_covers, server, week
     from backend.core import TZ
     from backend.sources import conversation, turn
     story = importlib.import_module('story_tr') if lang.current() == 'tr' else english
@@ -50,6 +50,7 @@ def answers(app, home):
 
     store = server.store
     calendar_index.STORE = store  # without its helper: it is built below, when everything is in
+    program.STORE = store  # without its daily question to GitHub
     file_catalog.setup(store, start_worker=False)
     # The clock of the door is not the point here: requests go straight to the routes.
     client = TestClient(server.app, headers={'X-Recollie-Token': server.TOKEN})
@@ -90,6 +91,9 @@ def answers(app, home):
         store.db.execute("delete from notes where json_extract(data,'$.origin')='history_candidate'")
         store.db.commit()
         store._dirty = True
+    for i, (project, kind, agent, title) in enumerate(story.MORE):
+        at(40 - i * 29 // len(story.MORE), 10 + i % 9, i)
+        store.put_note({'title': title, 'body': title + '.', 'project': project, 'kind': kind, 'status': 'Geçerli', 'origin': 'agent_record', 'author': agent, 'reviewed_by': 'user', 'source': agent}, actor=agent)
     for i, (project, title, status, priority, due, blocker) in enumerate(story.TASKS):
         at(9 - i % 8, 13)
         day = (today + timedelta(days=due)).date().isoformat() if due is not None else ''
@@ -111,6 +115,26 @@ def answers(app, home):
         pictures[name[:-4]] = svg
     for days, job, action, title, reason in story.STEWARD:
         store.db.execute('insert into steward_actions(at,job,target_id,target_title,action,reason,before,after) values(?,?,?,?,?,?,?,?)', (at(days, 3), job, ids.get(title, ''), title, action, reason, '{}', '{}'))
+    by_title = {n['title']: n['id'] for n in store.records()}
+    for project, older, newer, why in story.AGAINST:
+        at(1, 3)
+        memory_v2.add_relationship(by_title[newer], by_title[older], 'contradicts', why)
+    for project, title, quote, days in story.PUT_OFF:
+        sha, agent, session, _ = next(held for (_, text, ago, _), held in said.items() if quote in text and ago == days)
+        place = next(i for (i, text, ago, _) in said if quote in text and ago == days)
+        when = at(days, 21)
+        one = {'status': 'todo', 'why': quote}
+        board.new({'id': ids[project]}, title, one, {'hash': sha, 'agent': agent, 'session_id': session}, place, quote, when)
+    for days, hour, agent, record, query, trace, wrong in story.TOLD:
+        store.db.execute('insert into told(at,agent,session_id,project,query,note_id,trace,wrong) values(?,?,?,?,?,?,?,?)', (at(days, hour - 1), agent, f'{days}-{hour}', '', query, by_title[record], trace, wrong))
+    for back in (1, 2):
+        monday = week.monday(today.date()) - timedelta(days=7 * back)
+        done = {}
+        for days, sentences in story.DONE.items():
+            if monday <= (today - timedelta(days=days)).date() < monday + timedelta(days=7):
+                for project, sentence in sentences.items():
+                    done[project] = [sentence, *done.get(project, [])]
+        store.meta('week:' + monday.isoformat(), json.dumps({'at': at(0, 3), 'week': story.WEEK, 'projects': [{'project': name, 'done': ' '.join(one), 'open': ''} for name, one in done.items()]}, ensure_ascii=False))
     store.db.commit()
     for part in ('notes', 'day_art', 'steward', 'conversations'):
         store.changed(part)
@@ -125,12 +149,13 @@ def answers(app, home):
     days = [(today - timedelta(days=n)).date().isoformat() for n in range(-7, 50)]
     months = sorted({day[:7] for day in days} | {(today - timedelta(days=30 * n)).date().isoformat()[:7] for n in range(13)})
     tabs = ('', 'card', 'tasks', 'records', 'conversations', 'history')
-    pages = ['/', '/merhaba', '/takvim', '/projeler', '/projeler/isler', '/hafiza', '/hafiza/bekleyen', '/hafiza/kayitlar', '/hafiza/atlas', '/arsiv', '/arsiv/dosyalar', '/arsiv/kisiler',
+    pages = ['/', '/merhaba', '/takvim', '/projeler', '/projeler/isler', '/hafiza', '/hafiza/bekleyen', '/hafiza/kayitlar', '/atlas', '/hafiza/hatirlatma', '/arsiv', '/arsiv/dosyalar', 
              '/arsiv/arsivlenenler', '/sistem', '/sistem/kahya', '/sistem/saglik', '/sistem/depolama', '/sistem/kaynaklar', '/ayarlar',
              *(f'/projeler/{id}' + (f'?sekme={tab}' if tab else '') for id in ids.values() for tab in tabs), *(f'/gun/{day}' for day in days if day <= days[7]),
+             '/hafta', *(f'/hafta?gun={day}' for day in days if day <= days[7]),
              *(f'/takvim?ay={month}' for month in months), *(f'/takvim?ay={day[:7]}&gun={day}' for day in days if day <= days[7]),
              *(f'/arsiv/konusma/{one["hash"]}' for one in conversations), *(f'/hafiza?panel=record:{one["id"]}' for one in records),
-             *(f'/projeler/isler?panel=task:{one["id"]}' for one in client.get('/api/v2/workspace').json()['tasks']), *(f'/arsiv/kisiler?panel=person:{one["id"]}' for one in client.get('/api/v2/people').json()['items'])]
+             *(f'/projeler/isler?panel=task:{one["id"]}' for one in client.get('/api/v2/workspace').json()['tasks']), *(f'/arsiv?panel=person:{one["id"]}' for one in client.get('/api/v2/people').json()['items'])]
     listed = subprocess.run(['node', str(ROOT / 'demo' / 'addresses.mjs')], input=json.dumps({'pages': pages, 'timezone': TZ.key}), capture_output=True, encoding='utf-8', cwd=ROOT)
     assert listed.returncode == 0, listed.stderr
     kept = {}
@@ -152,6 +177,18 @@ def answers(app, home):
         if not there:
             one['models'] = []
     kept['/api/day-art/status'].update(available=True, running=False, current=None, queue=[], last_error=None, auto=True, model='Claude')
+    kept['/api/v3/program'].update(newest=None, newer=False, update=None, back=None, meaning=True, model='there', getting=None, error='')
+    kept['/api/v3/week'].update(available=True)
+    kept['/api/steward'].update(available=True)
+    kept['/api/steward']['state'].update(last_run=at(0, 1), next_run=(datetime.now(timezone.utc) + timedelta(hours=2)).isoformat())
+    # What was found and judged once (near.py), so the example needs no model.
+    net = kept['/api/v3/atlas']
+    of = {n['title']: n['id'] for n in net['nodes']}
+    said = [one for one in net['links'] if one['type'] != 'guess']
+    ties = json.loads((app / 'demo' / 'near.json').read_text(encoding='utf-8'))[lang.current()]
+    linked = {frozenset((one['a'], one['b'])) for one in said}
+    net.update(by='meaning', judged=True, links=said + [{'a': of[a], 'b': of[b], 'type': kind, 'why': why} for a, b, kind, why in ties if a in of and b in of and frozenset((of[a], of[b])) not in linked])
+    kept['/api/v3/copies'].update(made=[{'name': f'recollie-{day}.sqlite', 'day': day, 'at': f'{day}T01:10:00+00:00', 'size': 41_500_000 - n * 180_000} for n, day in enumerate(days[7:12])])
     for one in kept['/api/v3/settings']['agents']:
         one['connected'] = one['installed'] and one['connects']
     page = json.loads(lang.for_page(TZ.key).partition('=')[2])
@@ -186,6 +223,7 @@ def make(language, target):
             shutil.copytree(ROOT / name, app / name, ignore=shutil.ignore_patterns('__pycache__'))
         for name in ('.claude/projects', '.codex', '.copilot', 'AppData/Roaming/Cursor/User/globalStorage', '.config/Cursor/User/globalStorage'):
             (home / name).mkdir(parents=True)
+        shutil.copy2(ROOT / 'package.json', app)
         (app / 'data').mkdir()
         (app / 'data' / 'settings.json').write_text(json.dumps({'language': language, 'timezone': zone, 'welcomed': True, 'agents': ['claude', 'codex', 'cursor', 'copilot'],
                                                                 'ai': {job: {'provider': 'none', 'model': ''} for job in ('projects', 'steward', 'drawing')}}), encoding='utf-8')

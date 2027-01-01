@@ -60,7 +60,7 @@ export function Known() {
           <div className="known-groups">
             {groups.map(([name, records]) => <Group key={name} name={name} records={records} readers={readers} eyes={eyes} current={current?.id} onPick={pick} all={Boolean(text.trim())} />)}
             {!groups.length && <p className="row-empty">{text ? say('Nothing in the memory has “{text}” in it.', { text }) : say('Your agents know nothing yet. Teach them the first thing above.')}</p>}
-            <p className="known-more"><Link to="/hafiza/kayitlar" className="link">{say('All records, also drafts and old ones')}</Link><Link to="/hafiza/atlas" className="link">{say('How they hang together')}</Link></p>
+            <p className="known-more"><Link to="/hafiza/kayitlar" className="link">{say('All records, also drafts and old ones')}</Link><Link to="/hafiza/hatirlatma" className="link">{say('What came by itself, and whether it helped')}</Link><Link to="/atlas" className="link">{say('How they hang together')}</Link></p>
           </div>
           {current && <Detail key={current.id} record={current} read={readers[current.id] || {}} agents={agents} />}
         </div>

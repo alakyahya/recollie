@@ -12,7 +12,7 @@ function set(patch) {
   for (const listener of listeners) listener();
 }
 
-/** type: 'record' | 'task' | 'project' | 'person' | 'journal'; preset fills the form. */
+/** type: 'record' | 'task' | 'project' | 'journal'; preset fills the form. */
 export const openComposer = (type, preset = {}) => set({ composer: { type, preset } });
 export const closeComposer = () => set({ composer: null });
 

@@ -7,6 +7,7 @@ once the packages are there.
     setup.py --install codex    installs the program of an assistant with its maker's own command (claude, codex, antigravity, ollama)
     setup.py --sign-in codex    opens the sign-in of that program in a window of its own and waits until the person is done
     setup.py --check            says as JSON whether everything works; the exit code is 0 when it does
+    setup.py --back             goes back to the version from before the last update; doing it again takes the newer one back. Data and records stay as they are
     setup.py --uninstall        stops the service, disconnects the agents and removes the shortcuts; data and records stay
 
 Options:
@@ -15,6 +16,7 @@ Options:
     --agents all|none|claude,codex,antigravity,cursor,copilot,opencode,ollama,hermes     whose conversations are read, and who gets the memory
     --others none|claude-desktop,windsurf,cline,roo,kiro,qwen,lmstudio    who gets the memory although its conversations cannot be read
     --secrets hide|keep         whether passwords and keys in the conversations stay out of the memory (hide) or are kept in it
+    --meaning yes|no            search by meaning with a small model in Ollama (about 620 MB, fetched once); the words alone work without it
     --ai none|claude|codex|antigravity|ollama:qwen3:8b           who does the background work; a model may follow after a colon
          projects=claude,steward=codex,drawing=none              the same for each kind of work
     --folders none|"C:\\Work;D:\\More"    folders whose files can be found, too; nobody needs one
@@ -29,6 +31,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -206,6 +209,50 @@ def uninstall():
     return 0
 
 
+def back():
+    """The version from before the last update, which the installers put into backups/."""
+    import connect
+    from backend import program
+    old = program.before()
+    if (ROOT / '.git').exists():
+        sys.exit('This is a git checkout: go back with git.')
+    if not old:
+        sys.exit(say('There is no earlier version in the backups folder.'))
+    if run('launch.py', '--stop'):
+        return 1
+    for name, agent in (('.claude/settings.json', 'claude'), ('.codex/hooks.json', 'codex')):  # an earlier version may not know them
+        connect.hooks(paths.HOME / name, agent, remove=True)
+    needed = (ROOT / 'requirements.lock.txt').read_bytes()
+    names, kept, done = [path.name for path in old.iterdir()], old.with_name(time.strftime('program-%Y%m%d-%H%M%S')), []
+    while kept.exists():  # twice in one second
+        kept = kept.with_name(kept.name + 'b')
+    kept.mkdir()
+    try:
+        for name in names:
+            if (ROOT / name).exists():
+                os.replace(ROOT / name, kept / name)
+                done.append((ROOT / name, kept / name))
+            os.replace(old / name, ROOT / name)
+            done.append((old / name, ROOT / name))
+    except OSError as error:
+        for place, now in reversed(done):
+            os.replace(now, place)
+        kept.rmdir()
+        print(say('Nothing was changed: {error}', error=error))
+        return 1
+    old.rmdir()
+    uv = ROOT / 'runtime' / 'uv' / ('uv.exe' if WINDOWS else 'uv')
+    if (ROOT / 'requirements.lock.txt').read_bytes() != needed and uv.is_file():
+        subprocess.run([str(uv), 'pip', 'install', '--quiet', '--python', str(paths.PYTHON), '-r', 'requirements.lock.txt', '-r', 'requirements-media.txt'], cwd=ROOT,
+                       env={**os.environ, 'UV_NO_CONFIG': '1', 'UV_CACHE_DIR': str(ROOT / 'runtime' / 'cache')})
+    chosen = [key for key in connect.installed() if options.connected(key)]
+    if chosen:
+        run('connect.py', ','.join(chosen))
+    version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+    print(say('Recollie is version {version} again. The one from just now is in {folder}; the same command takes it back.', version=version, folder=kept))
+    return run('launch.py', '--no-browser')
+
+
 # ---- assistants -------------------------------------------------------------------
 def who():
     """What an agent needs to know before it asks the person. Only the places where these programs keep their files are looked at."""
@@ -257,6 +304,42 @@ def prepared(provider, quiet):
         sign_in(provider)
     if provider == 'ollama' and not ai.models('ollama'):
         print(say('Ollama has no model yet. Get one with: ollama pull qwen3:8b'))
+
+
+def search_by_meaning(given, quiet):
+    """One question, and only for somebody who has Ollama: with this model a record is found although no word of the question is in it."""
+    entry = ai.PROVIDERS['ollama']
+    if given == 'no':
+        options.save(meaning=False)
+        return
+    from backend import meaning, program
+    if program.model() == 'there' or given is None and (quiet or not entry['find']() or options.load().get('meaning') is False):
+        if given:
+            options.save(meaning=True)
+        return
+    if given is None and not yes('\n' + say('You have Ollama. Shall it also help with the search? Then Recollie finds a record by its meaning, too, not only by its words.\n'
+                                            'A small model is fetched once (about 620 MB); it runs on this computer and nothing leaves it.'), None, quiet):
+        options.save(meaning=False)
+        return
+    if not entry['find']():
+        print(say('{name} is not installed. Its work waits until it is there: setup.py --install {id}', name=entry['label'], id='ollama'))
+        return
+    options.save(meaning=True)
+    if program.model() == 'away':
+        subprocess.Popen([entry['find'](), 'serve'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **(paths.QUIET if WINDOWS else {'start_new_session': True}))
+        for _ in range(20):
+            if program.model() != 'away':
+                break
+            time.sleep(1)
+    if subprocess.run([entry['find'](), 'pull', meaning.MODEL], stdin=subprocess.DEVNULL).returncode:
+        print(say('The model could not be fetched now. Later: Settings, This program. Until then the words alone are searched.'))
+
+
+def starts_itself():
+    """Whether it starts with the computer now; somebody who said no once is not overruled by an update that asks nothing."""
+    if WINDOWS:
+        return ours(shortcut_folders()[1] / 'Recollie.lnk')
+    return (paths.HOME / 'Library/LaunchAgents/app.recollie.plist' if MAC else paths.ROAMING / 'autostart' / 'recollie.desktop').exists()
 
 
 # ---- setup ------------------------------------------------------------------------
@@ -384,10 +467,11 @@ def configure(given):
             prepared(provider, quiet)
         for name, jobs in (('steward-settings.json', ('projects', 'steward')), ('day-art-settings.json', ('drawing',))):
             write(name, {**read(name), 'auto': any(ai.choice(job)[0] != 'none' for job in jobs)})
+    search_by_meaning(given.meaning, quiet)
     folders = work_folders(given.folders, quiet)
     if folders is not None or fresh:
         options.save(folders=folders or [])
-    autostart = yes('\n' + say('Start Recollie when you sign in to this computer?'), given.autostart, quiet)
+    autostart = yes('\n' + say('Start Recollie when you sign in to this computer?'), given.autostart, quiet, default=fresh or starts_itself())
     print(flush=True)
 
     import connect
@@ -430,7 +514,7 @@ def configure(given):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for flag in ('--yes', '--who', '--check', '--uninstall', '--no-start', '--no-browser'):
+    for flag in ('--yes', '--who', '--check', '--back', '--uninstall', '--no-start', '--no-browser'):
         parser.add_argument(flag, action='store_true')
     for name in ('--language', '--name', '--agents', '--others', '--ai', '--folders'):
         parser.add_argument(name)
@@ -438,6 +522,7 @@ def main():
         parser.add_argument(name, choices=tuple(ai.PROVIDERS))
     parser.add_argument('--port', type=int)
     parser.add_argument('--secrets', choices=('hide', 'keep'))
+    parser.add_argument('--meaning', choices=('yes', 'no'))
     parser.add_argument('--autostart', choices=('yes', 'no'))
     given = parser.parse_args()
     if given.who or given.check:
@@ -446,6 +531,8 @@ def main():
         return int(given.check and not state['ok'])
     if given.install or given.sign_in:
         return (install(given.install) if given.install else 0) or (sign_in(given.sign_in) if given.sign_in else 0)
+    if given.back:
+        return back()
     return uninstall() if given.uninstall else configure(given)
 
 

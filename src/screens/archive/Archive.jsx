@@ -1,6 +1,6 @@
 import { say } from '../../lib/lang.js';
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Search, MessageSquare, Users, Archive as ArchiveIcon, Plus, RotateCcw, FolderTree } from 'lucide-react';
+import { Search, MessageSquare, Archive as ArchiveIcon, RotateCcw, FolderTree } from 'lucide-react';
 import { useQuery } from '../../lib/store.js';
 import { at, conversationFilters, ARCHIVED_RECORDS } from '../../lib/data.js';
 import { patch } from '../../lib/api.js';
@@ -9,22 +9,20 @@ import { FILE_STATUS, AGENT_NOTES, NO_PROJECT, projectName } from '../../lib/lab
 import { num, relative, bytes } from '../../lib/format.js';
 import { Tabs, Chip, Agent, Empty, Skeleton, ErrorNotice, Button, useDebounced, Badge, useToast, Facts } from '../../ui/index.jsx';
 import { ConversationList, Yours } from '../../ui/conversations.jsx';
-import { openComposer, openPanel, opens } from '../../shell/ui-state.js';
+import { openPanel, opens } from '../../shell/ui-state.js';
 
 export function Archive({ tab }) {
   return (
     <div className="page">
       <header className="page-head">
-        <div className="crumbs"><Link to="/takvim"><ArrowLeft size={14} />{' '}{say('History')}</Link></div>
-        <h1>{say('Everything that was kept')}</h1>
-        <p>{say('Every conversation you had with your agents, the files in your work folders, and people. The original sources are never changed.')}</p>
+        <h1>{tab === 'conversations' ? say('All conversations') : say('Files and archive')}</h1>
+        <p>{tab === 'conversations' ? say('Every conversation you had with your agents, word for word. The original sources are never changed.') : say('The files in your work folders, and what you put away. Nothing of it is lost.')}</p>
       </header>
-      <Tabs value={tab} label={say('Parts of the archive')} onChange={(v) => navigate({ conversations: '/arsiv', files: '/arsiv/dosyalar', people: '/arsiv/kisiler', archived: '/arsiv/arsivlenenler' }[v])} items={[
-        { value: 'conversations', label: say('Conversations') }, { value: 'files', label: say('Files') }, { value: 'people', label: say('People') }, { value: 'archived', label: say('Archived') },
-      ]} />
+      {tab !== 'conversations' && <Tabs value={tab} label={say('Parts of the archive')} onChange={(v) => navigate({ files: '/arsiv/dosyalar', archived: '/arsiv/arsivlenenler' }[v])} items={[
+        { value: 'files', label: say('Files') }, { value: 'archived', label: say('Archived things') },
+      ]} />}
       {tab === 'conversations' && <Conversations />}
       {tab === 'files' && <Files />}
-      {tab === 'people' && <People />}
       {tab === 'archived' && <Archived />}
     </div>
   );
@@ -119,26 +117,6 @@ function Files() {
         </div>
       )}
       {data?.issues?.length > 0 && <p className="muted">{say('{n} folders or files could not be read; System › Sources says which.', { n: data.issues.length })}</p>}
-    </div>
-  );
-}
-
-function People() {
-  const { data, loading } = useQuery(at.people);
-  const items = data?.items || [];
-  return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <div className="toolbar"><span className="muted">{say('People are only those you added; none are made from conversations.')}</span>
-        <Button variant="primary" icon={Plus} onClick={() => openComposer('person')} style={{ marginLeft: 'auto' }}>{say('Add a person')}</Button></div>
-      {loading ? <Skeleton rows={4} /> : !items.length ? <Empty center icon={Users} title={say('No people yet')}>{say('Add the people you work with; agents will know them by name in your projects.')}</Empty> : (
-        <div className="list">
-          {items.map((p) => (
-            <button key={p.id} type="button" className="item" style={{ gridTemplateColumns: 'minmax(0,1fr)' }} {...opens('person', p.id)}>
-              <span className="item-main"><span className="item-title">{p.title}</span><span className="item-sub">{p.relationship || say('No relationship given')}</span></span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

@@ -8,7 +8,7 @@ Run these in the install folder; `de` stands for the code of the person's langua
 
 1. `.\.venv\Scripts\python.exe scripts\setup.py --who` lists the languages that are there. If the person's language is one of them, stop here.
 2. `.\.venv\Scripts\python.exe scripts\language.py make de` writes `data\lang\de.json` with every text and an empty value for each.
-3. Fill in every value. There are about 1,100 short texts; do them in parts and save after each part. Then the four keys with `@`.
+3. Fill in every value. There are about 1,500 short texts; do them in parts and save after each part. Then the four keys with `@`.
 4. `.\.venv\Scripts\python.exe scripts\language.py check de` names what is missing or broken. Repeat until it says `complete`.
 5. `.\.venv\Scripts\python.exe scripts\setup.py --yes --language de` switches it on.
 
@@ -61,6 +61,7 @@ Recollie reads the person's own messages for things worth remembering, with regu
 | `protective` | "Do not touch", "leave ... as it is" |
 | `one_off` | An order for the moment: now, today, try it, fix this |
 | `once` | "Just this time", "when you're done" |
+| `later` | Work that is put off: later, another day, remind me to, still missing |
 | `question` | A question without a question mark |
 | `doubt` | Maybe, what do you think |
 | `reply` | A short answer that says nothing alone: yes, ok, great |

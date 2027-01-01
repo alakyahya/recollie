@@ -69,6 +69,11 @@ TALKS = [
         '8. bölüme kadar oyuncu fenerleri itiyor. 9, ilk kez birini tuttuğu bölüm olabilir. Bir taş eksik, bir girdap ve bekleyen son fener.',
         'Bekletmek, işte bu. Her bölüm tek bir yeni şey öğretir, asla iki değil.',
         'O zaman köprü 9’dan 11. bölüme geçiyor. Her bölümün fikrini tek satıra yazdım ki birine iki fikir saklanmasın.']),
+    (2, 18, 'Codex', 'Ekşi Maya Kulübü', 'Okurlar daha sık mektup istiyor', [
+        'Yirmi okur daha sık mektup istemiş. Bundan sonra mektup her hafta çıksın.',
+        'Takvimde yer var, ama her hafta yeni bir tarif demek. Bir sonraki sekiz cuma için konu listesi hazırlayabilirim.',
+        'Listeyi sonra yaparız, önce çavdar bitsin.',
+        'Tamam, çavdar mektubu önde.']),
     (3, 14, 'Claude', 'Çatı Atölyesi', 'Önce yalıtım mı, pencere mi?', [
         'Önce yalıtımı mı yapayım, pencereyi mi?',
         'Önce pencere. Yalıtımın nerede biteceğini kasası belirler, folyo da kasaya yapıştırılır.',
@@ -160,6 +165,7 @@ RECORDS = [
     ('Ekşi Maya Kulübü', 'Kural', 'Hiçbir mektup telefonda bir ekranı geçmez', 'Hiçbir mektup telefonda bir ekranı geçmesin, insanlar bu yüzden okuyor.', 'Geçerli'),
     ('Ekşi Maya Kulübü', 'Karar', 'Mektup iki haftada bir, cuma 18.00’de çıkar', 'O zaman hep cuma 18.00’de, iki haftada bir.', 'Geçerli'),
     ('Ekşi Maya Kulübü', 'Tercih', 'Son cümlem yazdığım gibi kalır', 'Son cümleme hiç dokunma.', 'Geçerli'),
+    ('Ekşi Maya Kulübü', 'Karar', 'Mektup her hafta çıkar', 'Bundan sonra mektup her hafta çıksın.', 'Geçerli'),
     ('Çatı Atölyesi', 'Karar', 'Bütçe 42.000 lira ve artmaz', 'Bütçe 42.000 lira, bunu yaz; artmayacak.', 'Geçerli'),
     ('Çatı Atölyesi', 'Karar', 'Pencere yalıtımdan önce gelir', 'Tamam, önce pencere.', 'Geçerli'),
     ('Çatı Atölyesi', 'Tercih', 'Huş ağacı, görünen vida yok', 'Huş olsun. Vida da görünmesin lütfen.', 'Geçerli'),
@@ -168,6 +174,58 @@ RECORDS = [
     ('Sahil Yolu', 'Tercih', 'En üstte tek kelime: yürü ya da bekle', 'Sayfayı açınca tek kelime görmek istiyorum: yürü ya da bekle.', 'Geçerli'),
     ('Kâğıt Fenerler', 'Kural', 'Rüzgârlı her bölümde sazlar eğilir', 'Bunu rüzgârlı her bölümde yap.', 'İncelemede'),
     ('Güve Atlası', 'Tercih', 'Öneren kişi önerisinin ulaştığını hemen görür', 'öneren kişi, önerisinin ulaştığını hemen görsün.', 'İncelemede'),
+]
+
+MORE = [
+    ('Genel', 'Kural', 'Claude', 'Bir şey silmeden önce sor'),
+    ('Genel', 'Tercih', 'Codex', 'Yazılar büyük ve okunaklı olsun, telefonda da'),
+    ('Genel', 'Kural', 'Claude', 'Neyin denendiğini, neyin denenmediğini söyle'),
+    ('Genel', 'Tercih', 'Cursor', 'Açılır pencere ve ünlem işareti yok'),
+    ('Genel', 'Kural', 'Codex', 'Bitti demeden önce sayfaya telefonda bak'),
+    ('Güve Atlası', 'Kural', 'Claude', 'Her yeni fotoğrafı yayına çıkmadan Nehir görür'),
+    ('Güve Atlası', 'Karar', 'Codex', 'Harita günü değil, ayı gösterir'),
+    ('Güve Atlası', 'Karar', 'Codex', 'Fotoğraflar gönderilmeden önce küçültülür'),
+    ('Güve Atlası', 'Tercih', 'Claude', 'Sakin bir sayfa: koyu zemin, büyük fotoğraf, az söz'),
+    ('Güve Atlası', 'Karar', 'Cursor', 'Liste her seferinde kırk güve yükler'),
+    ('Güve Atlası', 'Kural', 'Codex', 'İzleme yok, çerez yok'),
+    ('Güve Atlası', 'Bilgi', 'Claude', 'Ziyaretlerin çoğu akşam ondan sonra geliyor'),
+    ('Güve Atlası', 'Karar', 'Codex', 'Adı bilinmeyen güveye bilinmiyor denir, tahmin edilmez'),
+    ('Güve Atlası', 'Kural', 'Claude', 'Her fotoğrafta çeken gönüllünün adı yazar'),
+    ('Güve Atlası', 'Karar', 'Cursor', 'Arama yanlış yazılmış adları da anlar'),
+    ('Kâğıt Fenerler', 'Karar', 'Claude', 'Bir fener yalnız nehirde kaybolur'),
+    ('Kâğıt Fenerler', 'Kural', 'Claude', 'Bölümlerde yazı yok, resim anlatır'),
+    ('Kâğıt Fenerler', 'Karar', 'Codex', '2019 model bir tablette takılmadan çalışır'),
+    ('Kâğıt Fenerler', 'Tercih', 'Claude', 'Müzik yalnız bölüm sonunda'),
+    ('Kâğıt Fenerler', 'Karar', 'Codex', 'Geri alma istediğin kadar geriye gider'),
+    ('Kâğıt Fenerler', 'Kural', 'Codex', 'Oyunda satın alma ve reklam yok'),
+    ('Kâğıt Fenerler', 'Bilgi', 'Claude', 'Çocuklar ikinci feneri büyüklerden önce buluyor'),
+    ('Kâğıt Fenerler', 'Karar', 'Cursor', 'On iki bölüm, bir tane bile fazla değil'),
+    ('Kâğıt Fenerler', 'Tercih', 'Claude', 'Gece lacivert olur, asla siyah değil'),
+    ('Kâğıt Fenerler', 'Kural', 'Codex', 'Bölümü, onu hiç görmemiş biri dener'),
+    ('Kâğıt Fenerler', 'Karar', 'Claude', 'Oyun sessiz de oynanabilir'),
+    ('Ekşi Maya Kulübü', 'Kural', 'Claude', 'Her mektupta tek tarif, iki kez denenmiş'),
+    ('Ekşi Maya Kulübü', 'Karar', 'Codex', 'Listeden çıkmak tek tık'),
+    ('Ekşi Maya Kulübü', 'Kural', 'Codex', 'Okurların adresleri kimseyle paylaşılmaz'),
+    ('Ekşi Maya Kulübü', 'Tercih', 'Claude', 'Bardak değil, gram'),
+    ('Ekşi Maya Kulübü', 'Karar', 'Claude', 'Okurların soruları bir sonraki mektupta yanıtlanır'),
+    ('Ekşi Maya Kulübü', 'Bilgi', 'Codex', 'Okurların çoğu mektubu telefonda açıyor'),
+    ('Ekşi Maya Kulübü', 'Tercih', 'Claude', 'En üstte gün ışığında çekilmiş tek fotoğraf'),
+    ('Ekşi Maya Kulübü', 'Karar', 'Cursor', 'Mektuplar üyelik istemeyen bir sayfada da durur'),
+    ('Ekşi Maya Kulübü', 'Kural', 'Claude', 'Mektupta reklam yok'),
+    ('Çatı Atölyesi', 'Kural', 'Claude', 'Metrekareye altmış kilodan ağır bir şey konmaz'),
+    ('Çatı Atölyesi', 'Karar', 'Codex', 'Duvarlar beyaz, biri koyu yeşil'),
+    ('Çatı Atölyesi', 'Kural', 'Claude', 'Priz yalnız elektrikçinin onayladığı yere'),
+    ('Çatı Atölyesi', 'Tercih', 'Claude', 'Işık yukarıdan değil, yandan gelsin'),
+    ('Çatı Atölyesi', 'Karar', 'Codex', 'Masa pencerenin altında durur'),
+    ('Çatı Atölyesi', 'Bilgi', 'Claude', 'Eğim solda 1,10 metre bırakıyor'),
+    ('Çatı Atölyesi', 'Karar', 'Claude', 'Eski döşeme kalır, zımparalanır'),
+    ('Çatı Atölyesi', 'Kural', 'Codex', 'Her fiş aynı gün bütçeye yazılır'),
+    ('Sahil Yolu', 'Karar', 'Codex', 'Yüksek su işaretlenir, alçak su işaretlenmez'),
+    ('Sahil Yolu', 'Kural', 'Codex', 'Saat her zaman yerel saatle yazılır'),
+    ('Sahil Yolu', 'Karar', 'Claude', 'Şüphe varsa sayfa bekle der'),
+    ('Sahil Yolu', 'Tercih', 'Claude', 'Islak elle, parlak güneşte okunacak kadar büyük harfler'),
+    ('Sahil Yolu', 'Bilgi', 'Codex', 'Liman verisi yılda bir kez geliyor'),
+    ('Sahil Yolu', 'Karar', 'Cursor', 'Üyelik yok, çerez yok, kurulacak bir şey yok'),
 ]
 
 STEWARD = [(1, 'inbox', 'approve', 'Fotoğrafların aslı saklanır', 'Bunu açıkça söyledin ve nedenini de yazdın.'),
@@ -194,3 +252,33 @@ DRAWINGS = [
     (34, 'attic', 'Üç Yüz Kitap', 'Eski zemine nazikçe soruldu, “duvar dibine” dedi.'),
     (41, 'sea', 'Kuru Ayaklar', 'Yolun sözünü tuttuğu ilk sabah.'),
 ]
+
+# (proje, önceki karar, sonraki karar, neden ikisi birden olmuyor)
+AGAINST = [('Ekşi Maya Kulübü', 'Mektup iki haftada bir, cuma 18.00’de çıkar', 'Mektup her hafta çıkar', 'Önceki kayıt iki haftada bir, sonraki her hafta diyor.')]
+
+# (proje, iş, kişinin sözü, kaç gün önce)
+PUT_OFF = [('Ekşi Maya Kulübü', 'Sekiz cuma için konu listesi hazırla', 'Listeyi sonra yaparız, önce çavdar bitsin.', 2)]
+
+# (kaç gün önce, saat, ajan, kayıt, mesaj, cevapta izi var mı, ilgisiz dendi mi)
+TOLD = [
+    (0, 9, 'Claude', 'Bir adresten günde en çok on öneri', 'Öneriler için bir sınır koymuş muyduk?', 1, 0),
+    (0, 12, 'Codex', 'Rüzgâr önce duyulur ve görülür, sonra hissedilir', '11. bölümde rüzgâr nasıl gelsin?', 1, 0),
+    (0, 15, 'Claude', 'Son cümlem yazdığım gibi kalır', 'Çavdar mektubunu biraz daha kısalt', 1, 0),
+    (1, 10, 'Codex', 'Fotoğrafların aslı saklanır', 'Büyük fotoğrafları silsek yer açılır mı?', 1, 0),
+    (1, 16, 'Cursor', 'Huş ağacı, görünen vida yok', 'Rafın yanlarını nasıl tutturayım?', 1, 0),
+    (2, 11, 'Claude', 'Süre de yok, puan da yok', '9. bölümün sonunda ne gösterelim?', 1, 0),
+    (2, 11, 'Claude', 'Her bölüm tek bir yeni şey öğretir', '9. bölümün sonunda ne gösterelim?', 1, 0),
+    (3, 14, 'Claude', 'Kitaplar yalnız duvar dibinde durur', 'Pencerenin altına ne koyabilirim?', 0, 1),
+    (4, 9, 'Codex', 'Gözlemin tam yeri asla gösterilmez', 'Haritada noktalar ne kadar kesin olsun?', 1, 0),
+    (5, 17, 'Claude', 'Sayfa internetsiz de çalışır', 'Saatler nereden geliyor?', 0, 0),
+]
+
+WEEK = 'Birkaç iş yan yana yürüdü, her biri biraz ilerledi.'
+# Kaç gün önceki konuşmada ne yapıldığı, haftanın sayfası için tek cümle.
+DONE = {1: {'Güve Atlası': 'Fotoğrafların küçük kopyaları geldi; liste eski telefonda 9 yerine 1,1 saniyede açılıyor.', 'Çatı Atölyesi': 'Eğimin altındaki rafın kesim listesi çıktı, huş ve görünmeyen vidayla.'},
+        2: {'Kâğıt Fenerler': '9. bölüm yeni fikrini buldu: bir feneri bekletmek.', 'Ekşi Maya Kulübü': 'Okurlar daha sık mektup istedi, konu listesi sonraya kaldı.'},
+        3: {'Çatı Atölyesi': 'Pencere yalıtımın önüne geçti ve bütçe yazıldı.'}, 4: {'Güve Atlası': 'Aylara göre gözlem haritası bitti, yerler yuvarlanıyor.'},
+        5: {'Sahil Yolu': 'Yanlış saatler düzeldi; proje liman müdürlüğünü bekliyor.'}, 6: {'Ekşi Maya Kulübü': 'Sert kabuk soran on bir okura tek cevap yazıldı.'},
+        7: {'Kâğıt Fenerler': 'Süre sayacı ve hız yıldızları oyundan çıktı.'}, 8: {'Güve Atlası': 'Gönüllülere bininci fotoğraf için bir mektup yazıldı.'},
+        10: {'Güve Atlası': 'Kırk fotoğraflık gecede yavaşlayan liste hızlandı.'}, 12: {'Kâğıt Fenerler': 'Mina’nın yeni nehri oyuna girdi, parlaklık aynı kaldı.'},
+        14: {'Çatı Atölyesi': 'Üç pencere teklifi karşılaştırıldı ve sessiz olan seçildi.'}}

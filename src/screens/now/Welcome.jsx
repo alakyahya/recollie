@@ -30,7 +30,7 @@ export function Welcome() {
   return (
     <div className="welcome">
       <header className="welcome-side">
-        <div className="wordmark"><Brand /></div>
+        <Brand to="/merhaba" />
         <p className="welcome-lead">{read ? say('I have read {n} conversation[s]. Let us get to know each other.', { n: num(read) }) : say('I am looking for your conversations.')}</p>
         {agents.length > 0 && <p>{say('{names} use the same memory from now on. All of it stays on this computer.', { names: agents.join(', ') })}</p>}
         {step > 1 && <ul>{projects.slice(0, 6).map((p) => <li key={p.id}>{p.title}</li>)}</ul>}

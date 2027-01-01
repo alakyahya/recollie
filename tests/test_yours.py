@@ -50,7 +50,7 @@ class YoursTests(unittest.TestCase):
         only, both = self.rule('Zürafa mavisi', one), self.rule('İkisinde de', grown, two)
         self.assertEqual(self.api.get(f'/api/v3/conversations/{grown}/records').json()['items'][0]['places'][0]['turn'], 0)
         self.assertEqual(self.api.get('/api/v3/learned').json()['learned'], {grown: 2, two: 1})
-        self.assertEqual(self.api.get(f'/api/v3/conversations/{grown}/forget').json(), {'conversations': 2, 'records': 1})
+        self.assertEqual(self.api.get(f'/api/v3/conversations/{grown}/forget').json(), {'conversations': 2, 'records': 1, 'copies': 0})
         self.assertEqual(self.api.post(f'/api/v3/conversations/{one}/forget').json(), {'conversations': 2, 'records': 1})
         self.assertEqual([r[0] for r in self.s.db.execute('select session_id from conversations')], ['two'])
         self.assertRaises(KeyError, self.s.note, only['id'])

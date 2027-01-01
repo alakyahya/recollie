@@ -162,12 +162,13 @@ function Forget({ hash }) {
   const toast = useToast();
   const [about, setAbout] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [copies, setCopies] = useState(true);
   const address = `/api/v3/conversations/${hash}/forget`;
   const look = async () => { try { setAbout(await api(address)); } catch (error) { toast(error.message, { tone: 'error' }); } };
   async function forget() {
     setBusy(true);
     try {
-      await post(address, undefined, { timeout: 120000 });
+      await post(address, { copies: copies && about.copies > 0 }, { timeout: 300000 });
       navigate('/takvim', { replace: true });
       toast(say('Taken out of the memory'));
     } catch (error) { toast(error.message, { tone: 'error' }); setBusy(false); }
@@ -179,6 +180,7 @@ function Forget({ hash }) {
         footer={<><Button onClick={() => setAbout(null)}>{say('Keep it')}</Button><Button variant="danger" busy={busy} onClick={forget}>{say('Take it out')}</Button></>}>
         <div className="dialog-body">
           <p>{about && say('{n} conversation[s] and {records} go for good, also from the copies Recollie keeps.', { n: num(about.conversations), records: say('{n} record[s]', { n: num(about.records) }) })}</p>
+          {about?.copies > 0 && <label className="check"><input type="checkbox" checked={copies} onChange={(e) => setCopies(e.target.checked)} />{say('Also from the automatic backups: {n} of them still hold it, and one new backup takes their place', { n: num(about.copies) })}</label>}
           <p className="muted">{say('What the agent itself keeps is not touched. Recollie does not read it again unless you allow it in the settings.')}</p>
         </div>
       </Dialog>

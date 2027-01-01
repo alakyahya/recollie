@@ -79,15 +79,22 @@ function answer(address) {
 const TURKISH = language.code === 'tr';
 const NOTHING = TURKISH ? 'Bu bir örnek, o yüzden hiçbir şey kaydedilmez. Kendi Recollie’nde çalışır.' : 'This is an example, so nothing is saved. In your own Recollie this works.';
 const MISSING = TURKISH ? 'Bu, örnekte yok.' : 'This does not stand in the example.';
-const reply = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const reply = (body, status = 200, more = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...more } });
+let answered = 0;
 window.fetch = async (address, options = {}) => {
   const where = String(address?.url || address);
   if (!where.startsWith('/api/')) return fetched(address, options);
-  if ((options.method || 'GET') !== 'GET') return reply({ detail: NOTHING }, 403);
+  if ((options.method || 'GET') !== 'GET') {
+    // The dog's own question can be answered here, until the page is opened again.
+    const open = answers['/api/v3/contradictions'], one = where.startsWith('/api/v3/contradictions/') && open?.items.find((item) => where.endsWith(item.id));
+    if (!one) return reply({ detail: NOTHING }, 403);
+    answers['/api/v3/contradictions'] = { ...open, items: open.items.filter((item) => item !== one) };
+    return reply(JSON.parse(options.body), 200, { 'X-Recollie-Moved': `relationships=${++answered}` });
+  }
   if (!where.startsWith('/api/answers?')) { const data = answer(where); return data ? reply(data) : reply({ detail: MISSING }, 404); }
   const lines = new URL(where, 'http://example').searchParams.getAll('for').map((one) => {
     const name = one.split('#')[0], data = answer(name);
-    return JSON.stringify(data ? { address: name, etag: 'example', built: {}, data } : { address: name, error: { detail: MISSING }, status: 404 });
+    return JSON.stringify(data ? { address: name, etag: `example-${answered}`, built: name === '/api/v3/contradictions' ? { relationships: answered } : {}, data } : { address: name, error: { detail: MISSING }, status: 404 });
   });
   return reply(lines.join('\n') + '\n');
 };

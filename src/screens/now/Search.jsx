@@ -30,10 +30,10 @@ function useCommands() {
     const dark = effectiveTheme(theme) === 'dark';
     return [
       { label: say('New record'), run: () => openComposer('record') }, { label: say('New task'), run: () => openComposer('task') }, { label: say('New project'), run: () => openComposer('project') },
-      { label: say('New person'), run: () => openComposer('person') }, { label: say('Note for today'), run: () => openComposer('journal') },
+      { label: say('Note for today'), run: () => openComposer('journal') },
       { label: say('Today, message by message'), run: () => navigate(`/gun/${dayKey()}`) }, { label: say('All tasks'), run: () => navigate('/projeler/isler') },
-      { label: say('All conversations'), run: () => navigate('/arsiv') }, { label: say('Files'), run: () => navigate('/arsiv/dosyalar') }, { label: say('People'), run: () => navigate('/arsiv/kisiler') },
-      { label: say('Archived things'), run: () => navigate('/arsiv/arsivlenenler') }, { label: say('Atlas of relations'), run: () => navigate('/hafiza/atlas') },
+      { label: say('All conversations'), run: () => navigate('/arsiv') }, { label: say('Files'), run: () => navigate('/arsiv/dosyalar') },
+      { label: say('Archived things'), run: () => navigate('/arsiv/arsivlenenler') }, { label: say('Atlas'), run: () => navigate('/atlas') },
       { label: say('Steward'), run: () => navigate('/sistem/kahya') }, { label: say('Storage'), run: () => navigate('/sistem/depolama') }, { label: say('Memory health'), run: () => navigate('/sistem/saglik') },
       { label: dark ? say('Switch to light') : say('Switch to dark'), run: () => setPrefs({ theme: dark ? 'light' : 'dark' }) },
       { label: say('Sort the questions again'), run: async () => {

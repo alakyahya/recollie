@@ -20,9 +20,9 @@ from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import ai, links, options
+from . import ai, links, options, standing
 from .agent_protocol_v2 import canonical_agent
-from .core import MARK, now
+from .core import MARK, now, source_time
 from .lang import say
 from .paths import HOME, WINDOWS
 from .readcache import answer, fresh
@@ -31,6 +31,7 @@ router = APIRouter(prefix='/api/v3')
 STORE = None
 PICTURES = ('day-covers', 'project-covers')
 DATABASE = 'gabios.sqlite'
+LEFT = ('told', 'task_offers')  # the second one is of version 3.3; since then tasks are kept by board.py
 KNOWN = {name for name, _ in options.AGENTS.values()}
 # How each agent is opened with a first message, in a window of its own.
 OPENS = {'claude': lambda program, folder, text: [program, text], 'codex': lambda program, folder, text: [program, '-C', folder, text],
@@ -113,7 +114,7 @@ def with_helpers(db, rows):
         who = waiting.pop()
         if who in found:
             continue
-        row = db.execute('select hash,agent,session_id,title,archive_path from conversations where agent=? and session_id=?', who).fetchone()
+        row = db.execute('select hash,agent,session_id,title,archive_path,created,last_at from conversations where agent=? and session_id=?', who).fetchone()
         if row:
             found[who] = row
         waiting += [tuple(r) for r in db.execute('select agent,session_id from conversation_links where agent=? and parent=?', who)]
@@ -147,6 +148,13 @@ def forget(store, rows):
                 db.execute('delete from conversation_aliases where hash=? or target=?', (name, name))
             db.execute('delete from conversations where hash=?', (row['hash'],))
             db.execute('delete from conversation_links where agent=? and session_id=?', (row['agent'], row['session_id']))
+            for table in LEFT:  # what told.py quotes from it
+                if db.execute("select 1 from sqlite_master where type='table' and name=?", (table,)).fetchone():
+                    db.execute(f'delete from {table} where session_id=?', (row['session_id'],))
+            for (week,) in db.execute("select key from meta where key like 'week:%'").fetchall():  # the sentences about its weeks may tell of it
+                first = source_time(week[5:])
+                if first < source_time(row['last_at']) + 86400 and first + 8 * 86400 > source_time(row['created']):
+                    db.execute('delete from meta where key=?', (week,))
             db.execute('insert or replace into forgotten values(?,?,?,?)', (row['agent'], row['session_id'], now(), row['title'][:160]))
         records = 0
         cited = {row['id'] for row in db.execute(CITED) if row['sha'] in gone}
@@ -183,16 +191,22 @@ def forget_preview(sha: str):
         for row in db.execute(CITED):
             cites[row['id']].add(row['sha'])
         kept = {n['id'] for n in STORE.records() if n.get('entity_type') == 'project'}
-        return {'conversations': len(rows), 'records': sum(shas <= gone for id, shas in cites.items() if id not in kept)}
+        from . import copies
+        return {'conversations': len(rows), 'records': sum(shas <= gone for id, shas in cites.items() if id not in kept), 'copies': len(copies.kept()) if copies.STORE else 0}
     return fresh(STORE, ('notes', 'conversations'), look)
 
 
 @router.post('/conversations/{sha}/forget')
-def forget_conversation(sha: str):
+def forget_conversation(sha: str, data: dict = Body(default={})):
+    """With `copies`, the automatic backups that still hold it make room for a new one."""
     rows = STORE.db.execute('select agent,session_id from conversations where hash=?', (STORE.resolve_conversation(sha),)).fetchall()
     if not rows:
         raise HTTPException(404, say('The conversation was not found.'))
-    return forget(STORE, rows)
+    done = forget(STORE, rows)
+    if data.get('copies'):
+        from . import copies
+        copies.renew()
+    return done
 
 
 @router.get('/forgotten')
@@ -267,23 +281,17 @@ def card(identifier):
 
 @router.get('/projects/{identifier}/handoff')
 def handoff_answer(identifier: str):
-    return answer(STORE, ('handoff', identifier), ('notes', 'projects'), lambda: {'text': handoff(card(identifier))})
+    return answer(STORE, ('handoff', identifier), ('notes', 'projects', 'conversations'), lambda: {'text': handoff(card(identifier))})
 
 
 def handoff(project):
     """What an agent should know before the first word: short, since the memory answers whatever it asks further."""
-    told, title = project.get('properties', {}), project['title']
+    title = project['title']
     notes = [n for n in current().values() if n['status'] == 'Geçerli' and n['project'] == title]
     rules = [n['title'] for n in sorted(notes, key=lambda n: (n.get('kind') not in ('Kural', 'Tercih', 'Karar'), not n.get('pinned')))][:12]
-    tasks = [n for n in STORE.records(archived=False) if n.get('entity_type') == 'task' and not n.get('archived') and n['properties'].get('project_id') == project['id']
-             and n['properties'].get('status') != 'done'][:8]
-    parts = [say('We go on with the project “{title}”.', title=title)]
-    for label, text in ((say('What it is'), told.get('purpose')), (say('Next step'), told.get('next_step')), (say('In the way'), told.get('blocker'))):
-        if text:
-            parts.append(f'{label}: {text[:500]}')
-    for label, lines in ((say('Open tasks'), [n['title'][:160] for n in tasks]), (say('What holds here'), [rule[:160] for rule in rules])):
-        if lines:
-            parts.append(label + ':\n' + '\n'.join('- ' + line for line in lines))
+    parts = [say('We go on with the project “{title}”.', title=title), *standing.lines(STORE, title, english=False)]
+    if rules:
+        parts.append(say('What holds here') + ':\n' + '\n'.join('- ' + rule[:160] for rule in rules))
     parts.append(say('This comes from Recollie, the shared memory. If you have its tools, ask it for more (memory_context, project “{title}”). Say in one sentence where things stand, then wait for what I want.', title=title))
     return '\n\n'.join(parts)
 

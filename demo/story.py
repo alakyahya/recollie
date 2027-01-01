@@ -69,6 +69,11 @@ TALKS = [
         'Up to level 8 the player pushes lanterns. Level 9 could be the first where they hold one back. One rock less, one eddy, and the last lantern has to wait.',
         'Holding back is the idea. Every level teaches exactly one new thing, never two.',
         'Then the bridge goes from level 9 to level 11. I wrote the idea of each level in one line, so that two never hide in one.']),
+    (2, 18, 'Codex', 'Sourdough Club', 'Readers want more letters', [
+        'Twenty readers ask for more letters. From now on the letter goes out every week.',
+        'There is room in the calendar, but every week needs a new recipe. I can make a list of topics for the next eight Fridays.',
+        'We do the list later, the rye comes first.',
+        'Okay, the rye letter is first in line.']),
     (3, 14, 'Claude', 'Attic Studio', 'Insulation before or after the window?', [
         'Do I put in the insulation first or the window?',
         'The window first. Its frame decides where the insulation ends, and the foil has to be glued to the frame.',
@@ -161,6 +166,7 @@ RECORDS = [
     ('Sourdough Club', 'Kural', 'No letter is longer than one screen on a phone', 'No letter may be longer than one screen on a phone, that is why people read them.', 'Geçerli'),
     ('Sourdough Club', 'Karar', 'The letter goes out on Friday at 6 pm, every second week', 'Then always Friday at 6 pm, every second week.', 'Geçerli'),
     ('Sourdough Club', 'Tercih', 'My last sentence stays as I wrote it', 'Leave my last sentence exactly as it is.', 'Geçerli'),
+    ('Sourdough Club', 'Karar', 'The letter goes out every week', 'From now on the letter goes out every week.', 'Geçerli'),
     ('Attic Studio', 'Karar', 'The budget is 4,200 and does not grow', 'Write down that the budget is 4,200 and that it does not grow.', 'Geçerli'),
     ('Attic Studio', 'Karar', 'The window comes before the insulation', 'Okay, window first.', 'Geçerli'),
     ('Attic Studio', 'Tercih', 'Birch, and no visible screws', 'Use birch. And no visible screws, please.', 'Geçerli'),
@@ -169,6 +175,59 @@ RECORDS = [
     ('Tide Table', 'Tercih', 'One word on top: walk or wait', 'I want to open the page and see one word: walk or wait.', 'Geçerli'),
     ('Paper Lanterns', 'Kural', 'Reeds bend in every level with wind', 'Do that in every level with wind.', 'İncelemede'),
     ('Moth Atlas', 'Tercih', 'A person sees at once that a suggestion arrived', 'show the person right away that their suggestion arrived.', 'İncelemede'),
+]
+
+# What is known from before, without a conversation in the example: it fills the memory and the atlas. (project, kind, agent, title)
+MORE = [
+    ('Genel', 'Kural', 'Claude', 'Ask before anything is deleted'),
+    ('Genel', 'Tercih', 'Codex', 'Large, readable letters, also on a phone'),
+    ('Genel', 'Kural', 'Claude', 'Say what was tested and what was not'),
+    ('Genel', 'Tercih', 'Cursor', 'No pop-ups and no exclamation marks'),
+    ('Genel', 'Kural', 'Codex', 'Look at the page on a phone before it is called done'),
+    ('Moth Atlas', 'Kural', 'Claude', 'June sees every new photo before it is public'),
+    ('Moth Atlas', 'Karar', 'Codex', 'The map shows the month, not the day'),
+    ('Moth Atlas', 'Karar', 'Codex', 'Photos are made smaller before they travel'),
+    ('Moth Atlas', 'Tercih', 'Claude', 'A quiet page: dark ground, large photo, few words'),
+    ('Moth Atlas', 'Karar', 'Cursor', 'The list loads forty moths at a time'),
+    ('Moth Atlas', 'Kural', 'Codex', 'No tracking and no cookies'),
+    ('Moth Atlas', 'Bilgi', 'Claude', 'Most visits come after ten in the evening'),
+    ('Moth Atlas', 'Karar', 'Codex', 'A moth without a name is called unknown, never guessed'),
+    ('Moth Atlas', 'Kural', 'Claude', 'Every photo names the volunteer who took it'),
+    ('Moth Atlas', 'Karar', 'Cursor', 'The search also understands misspelled names'),
+    ('Paper Lanterns', 'Karar', 'Claude', 'The river is the only way to lose a lantern'),
+    ('Paper Lanterns', 'Kural', 'Claude', 'No text in the levels, the picture explains'),
+    ('Paper Lanterns', 'Karar', 'Codex', 'Runs on a tablet from 2019 without a stutter'),
+    ('Paper Lanterns', 'Tercih', 'Claude', 'Music only at the end of a level'),
+    ('Paper Lanterns', 'Karar', 'Codex', 'Undo goes back as far as you like'),
+    ('Paper Lanterns', 'Kural', 'Codex', 'No purchases and no advertising in the game'),
+    ('Paper Lanterns', 'Bilgi', 'Claude', 'Children find the second lantern before adults do'),
+    ('Paper Lanterns', 'Karar', 'Cursor', 'Twelve levels, and not one more'),
+    ('Paper Lanterns', 'Tercih', 'Claude', 'The night is dark blue, never black'),
+    ('Paper Lanterns', 'Kural', 'Codex', 'A level is tested by somebody who never saw it'),
+    ('Paper Lanterns', 'Karar', 'Claude', 'The game can be played without sound'),
+    ('Sourdough Club', 'Kural', 'Claude', 'One recipe per letter, tested twice'),
+    ('Sourdough Club', 'Karar', 'Codex', 'Leaving the list takes one click'),
+    ('Sourdough Club', 'Kural', 'Codex', 'Addresses of readers are never passed on'),
+    ('Sourdough Club', 'Tercih', 'Claude', 'Grams, not cups'),
+    ('Sourdough Club', 'Karar', 'Claude', "Readers' questions are answered in the next letter"),
+    ('Sourdough Club', 'Bilgi', 'Codex', 'Most readers open the letter on their phone'),
+    ('Sourdough Club', 'Tercih', 'Claude', 'One photo on top, taken in daylight'),
+    ('Sourdough Club', 'Karar', 'Cursor', 'The letters also stand on a page without a login'),
+    ('Sourdough Club', 'Kural', 'Claude', 'No advertising in the letter'),
+    ('Attic Studio', 'Kural', 'Claude', 'Nothing heavier than sixty kilos per square metre'),
+    ('Attic Studio', 'Karar', 'Codex', 'White walls, one dark green one'),
+    ('Attic Studio', 'Kural', 'Claude', 'Power sockets only where the electrician agreed'),
+    ('Attic Studio', 'Tercih', 'Claude', 'Light from the side, not from above'),
+    ('Attic Studio', 'Karar', 'Codex', 'The desk stands under the window'),
+    ('Attic Studio', 'Bilgi', 'Claude', 'The slope leaves 1.10 metres on the left'),
+    ('Attic Studio', 'Karar', 'Claude', 'The old floor stays and is sanded'),
+    ('Attic Studio', 'Kural', 'Codex', 'Every receipt goes into the budget on the same day'),
+    ('Tide Table', 'Karar', 'Codex', 'High water is marked, low water is not'),
+    ('Tide Table', 'Kural', 'Codex', 'The time always stands in local time'),
+    ('Tide Table', 'Karar', 'Claude', 'When in doubt the page says wait'),
+    ('Tide Table', 'Tercih', 'Claude', 'Letters large enough for wet hands and bright sun'),
+    ('Tide Table', 'Bilgi', 'Codex', 'The data of the harbour come once a year'),
+    ('Tide Table', 'Karar', 'Cursor', 'No login, no cookies, nothing to install'),
 ]
 
 STEWARD = [(1, 'inbox', 'approve', 'Original photos are kept', 'You said it clearly and gave the reason.'),
@@ -195,3 +254,33 @@ DRAWINGS = [
     (34, 'attic', 'Three Hundred Books', 'An old floor was asked politely, and said: along the wall.'),
     (41, 'sea', 'Dry Feet', 'The first morning on which the path kept its promise.'),
 ]
+
+# (project, the earlier decision, the later one, why both cannot hold)
+AGAINST = [('Sourdough Club', 'The letter goes out on Friday at 6 pm, every second week', 'The letter goes out every week', 'The earlier record says every second week, the later one every week.')]
+
+# (project, work, what the person said, days ago)
+PUT_OFF = [('Sourdough Club', 'Make a list of topics for eight Fridays', 'We do the list later, the rye comes first.', 2)]
+
+# (days ago, hour, agent, record, message, left a trace, said not to fit)
+TOLD = [
+    (0, 9, 'Claude', 'At most ten suggestions a day from one address', 'Did we set a limit for suggestions?', 1, 0),
+    (0, 12, 'Codex', 'Wind is heard and seen before it is felt', 'How should the wind arrive in level 11?', 1, 0),
+    (0, 15, 'Claude', 'My last sentence stays as I wrote it', 'Make the rye letter a bit shorter', 1, 0),
+    (1, 10, 'Codex', 'Original photos are kept', 'Could we delete the large photos to save room?', 1, 0),
+    (1, 16, 'Cursor', 'Birch, and no visible screws', 'How do I fix the sides of the shelf?', 1, 0),
+    (2, 11, 'Claude', 'No timer and no score', 'What do we show at the end of level 9?', 1, 0),
+    (2, 11, 'Claude', 'Every level teaches exactly one new thing', 'What do we show at the end of level 9?', 1, 0),
+    (3, 14, 'Claude', 'Books stand along the walls only', 'What can I put under the window?', 0, 1),
+    (4, 9, 'Codex', 'The exact place of a sighting is never shown', 'How exact should the points on the map be?', 1, 0),
+    (5, 17, 'Claude', 'The page works without a network', 'Where do the times come from?', 0, 0),
+]
+
+WEEK = 'Several things went on side by side, and each of them got a little further.'
+# What was done in the conversations of that many days ago, in one sentence, for the page of the week.
+DONE = {1: {'Moth Atlas': 'Photos have small copies now; the list opens in 1.1 seconds on an old phone instead of 9.', 'Attic Studio': 'The shelf under the slope has its cutting list, in birch and without visible screws.'},
+        2: {'Paper Lanterns': 'Level 9 found its new idea: making a lantern wait.', 'Sourdough Club': 'Readers asked for more letters, and the list of topics was put off.'},
+        3: {'Attic Studio': 'The window moved ahead of the insulation, and the budget was written down.'}, 4: {'Moth Atlas': 'The map of sightings by month is done, with rounded places.'},
+        5: {'Tide Table': 'The wrong times are fixed; the project waits for the harbour office.'}, 6: {'Sourdough Club': 'Eleven readers with a hard crust got one answer.'},
+        7: {'Paper Lanterns': 'The timer and the stars for speed left the game.'}, 8: {'Moth Atlas': 'The volunteers got a letter for the thousandth photo.'},
+        10: {'Moth Atlas': 'The list that slowed down in a night of forty photos is fast again.'}, 12: {'Paper Lanterns': "Mina's new river is in the game, as bright as before."},
+        14: {'Attic Studio': 'Three offers for the window were compared, and the quiet one won.'}}

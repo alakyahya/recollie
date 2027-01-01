@@ -1,8 +1,8 @@
 import { say } from '../lib/lang.js';
 import React, { useEffect, useRef } from 'react';
-import { X, Maximize2 } from 'lucide-react';
+import { X, Maximize2, Waypoints } from 'lucide-react';
 import { IconButton } from '../ui/index.jsx';
-import { navigate } from '../lib/router.js';
+import { navigate, useLocation } from '../lib/router.js';
 import { closePanel } from './ui-state.js';
 import { RecordPanel } from '../screens/memory/RecordPanel.jsx';
 import { TaskPanel } from '../screens/projects/TaskPanel.jsx';
@@ -14,6 +14,7 @@ const TITLES = { record: say('Memory record'), task: say('Task'), person: say('P
 
 export function Inspector({ panel }) {
   const ref = useRef(null);
+  const { path } = useLocation();
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape' && !document.querySelector('dialog[open]') && !event.defaultPrevented) closePanel();
@@ -35,6 +36,7 @@ export function Inspector({ panel }) {
       <aside className="inspector" aria-label={TITLES[panel.type] || say('Details')}>
         <div className="inspector-head">
           <span className="label">{TITLES[panel.type] || say('Details')}</span>
+          {panel.type === 'record' && path !== '/atlas' && <IconButton icon={Waypoints} label={say('Show it in the atlas')} onClick={() => navigate(`/atlas?panel=record:${panel.id}`)} />}
           {panel.type === 'record' && <IconButton icon={Maximize2} label={say('Open in the list of records')} onClick={() => navigate(`/hafiza/kayitlar?panel=record:${panel.id}`)} />}
           <IconButton icon={X} label={say('Close the panel (Esc)')} onClick={closePanel} />
         </div>

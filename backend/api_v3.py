@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query, Body
 from fastapi.responses import Response
 from .calendar_index import day_sessions, message_days, sessions_by_id
 from .core import TZ, Conflict, fold, source_time, validity
-from . import ai, day_art, lang, options, triage
+from . import program, ai, day_art, lang, options, triage
 from .readcache import answer, fresh, remember
 from .paths import HOME, PYTHON, QUIET, ROOT as _ROOT, WINDOWS, owner_name
 from .lang import say
@@ -321,7 +321,7 @@ def settings():
             'agents': [{'id': key, 'name': name, 'installed': options.installed(key), 'read': key in options.agents(), 'connects': key in options.LINKED, 'connected': options.connected(key)}
                        for key, (name, _) in options.AGENTS.items()],
             'others': [{'id': key, 'name': options.OTHERS[key][0], 'connected': options.connected(key)} for key in options.others_here()],
-            'folders': [{'path': folder, 'exists': os.path.isdir(folder)} for folder in options.folders()], 'unread': options.unread(), 'secrets': options.secrets(), 'chosen': sorted(chosen)}
+            'folders': [{'path': folder, 'exists': os.path.isdir(folder)} for folder in options.folders()], 'unread': options.unread(), 'secrets': options.secrets(), 'new_version': program.newer(), 'unasked': options.load().get('unasked') is not False, 'chosen': sorted(chosen)}
 
 
 def connect(on, off):
@@ -342,6 +342,8 @@ def change_settings(data: dict = Body(...)):
     changes, again = {}, False
     if 'welcomed' in data:
         changes['welcomed'] = bool(data['welcomed'])
+    if 'unasked' in data:
+        changes['unasked'] = bool(data['unasked'])
     if 'language' in data:
         if data['language'] not in lang.available():
             raise HTTPException(422, say('There is no such language.'))

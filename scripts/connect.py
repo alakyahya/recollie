@@ -4,7 +4,8 @@
     connect.py claude,codex    only these; also a program whose conversations cannot be read, when it is named: claude-desktop, windsurf, cline, roo, kiro, qwen, lmstudio
     connect.py --remove        takes out of every agent what this script put in
 
-An agent gets the memory tools (an MCP server) and a short text that tells it when to use them. Every file is copied into backups/ before
+An agent gets the memory tools (an MCP server) and a short text that tells it when to use them. Where the
+agent lets a program look at a message, it also gets a hook (recall_hook.py) or, for OpenCode, a plugin (opencode_plugin.js). Every file is copied into backups/ before
 it is changed. A settings file that cannot be read is left as it is. The project was called GabiOS before version 3: its entries are replaced.
 """
 import json
@@ -27,6 +28,9 @@ from backend.paths import HOME, PAGE, QUIET, ROAMING, home  # noqa: E402
 from backend import paths  # noqa: E402
 
 PYTHON, MCP, CLI = (str(paths.PYTHON), str(ROOT / 'scripts' / 'memory_mcp.py'), str(ROOT / 'scripts' / 'memory_cli.py'))
+HOOK = str(ROOT / 'scripts' / 'recall_hook.py')
+# Python ends with 2 when a file is missing, and to an agent 2 means: refuse this message. So a hook that outlives its program says nothing.
+SAFE = "import os,runpy,sys; os.path.isfile(sys.argv[1]) and runpy.run_path(sys.argv[1],run_name='__main__')"
 BACKUP = ROOT / 'backups' / time.strftime('agent-configs-%Y%m%d-%H%M%S')
 NOTIFY = ROOT / 'data' / 'original-notify.json'
 TOOLS = ['memory_context', 'memory_note', 'memory_find_evidence', 'memory_record', 'memory_source', 'memory_status', 'memory_refresh',
@@ -114,10 +118,88 @@ def skill(folder, remove=False):
         save(new, SKILL)
 
 
+def hooks(path, agent, remove=False):
+    """The program that is started with every message, beside the ones the person has there. What is wrong, or None."""
+    if remove and not path.exists():
+        return None
+    try:
+        value = json.loads(load(path) or '{}')
+        events = {name: list(groups) for name, groups in (value.get('hooks') or {}).items()}
+        # Ours go out first, wherever they stand.
+        for name, groups in list(events.items()):
+            kept = []
+            for group in groups:
+                rest = [one for one in group.get('hooks', []) if 'recall_hook.py' not in json.dumps(one)]
+                if rest or not group.get('hooks'):
+                    kept.append({**group, 'hooks': rest} if rest else group)
+            events[name] = kept
+            if not kept and groups:
+                del events[name]
+    except (ValueError, AttributeError, TypeError):
+        return None if remove else f'connected, but the memory comes only when the agent asks: {path.name} has a form that this script does not know'
+    if not remove:
+        if agent == 'claude':  # started as it is, without a shell
+            one = {'type': 'command', 'command': PYTHON, 'args': ['-I', '-c', SAFE, HOOK, agent], 'timeout': 5}
+        else:
+            line = ' '.join(f'"{part}"' if ' ' in part else part for part in (PYTHON, '-I', '-c', SAFE, HOOK, agent))
+            one = {'type': 'command', 'command': line, 'timeout': 5}
+        events.setdefault('SessionStart', []).append({'matcher': 'startup|clear|compact', 'hooks': [one]})
+        events.setdefault('UserPromptSubmit', []).append({'hooks': [one]})
+    made = {**value, 'hooks': events}
+    if not events:
+        made.pop('hooks')
+    if made == value:
+        return None
+    if made or not remove:
+        save(path, json.dumps(made, ensure_ascii=False, indent=2) + '\n')
+    else:  # there was nothing in it but this
+        keep(path)
+        path.unlink()
+    return None
+
+
+def command(agent, event='', shell=''):
+    """The same program as one line. PowerShell starts a name in quotes only after an ampersand."""
+    line = ' '.join(f'"{part}"' if ' ' in part else part for part in (PYTHON, '-I', '-c', SAFE, HOOK, agent, event) if part)
+    return '& ' + line if shell == 'powershell' and line.startswith('"') else line
+
+
+def own_hooks(path, entries, remove=False, place=('hooks',)):
+    """Our entries among the lists of another agent's events: {event: entry}. Those of the person stay. What is wrong, or None."""
+    if remove and not path.exists():
+        return None
+    try:
+        value = json.loads(load(path) or '{}')
+        events = value
+        for key in place:
+            events = events.get(key) or {}
+        events = {name: [one for one in listed if 'recall_hook.py' not in json.dumps(one)] if isinstance(listed, list) else listed for name, listed in events.items()}
+        had = {name for name, listed in events.items() if listed}
+    except (ValueError, AttributeError, TypeError):
+        return None if remove else f'connected, but the memory comes only when the agent asks: {path.name} has a form that this script does not know'
+    for name, entry in ({} if remove else entries).items():
+        events[name] = [*(events.get(name) or []), entry]
+    events = {name: listed for name, listed in events.items() if listed or name in had or name not in entries}
+    made = {**value, place[0]: events}
+    if not events:
+        made.pop(place[0])
+    if not remove and place == ('hooks',):
+        made.setdefault('version', 1)
+    if made == value:
+        return None
+    if set(made) - {'version'} or not remove:
+        save(path, json.dumps(made, ensure_ascii=False, indent=2) + '\n')
+    else:  # there was nothing in it but this
+        keep(path)
+        path.unlink()
+    return None
+
+
 # ---- agents -----------------------------------------------------------------------
 def claude(remove):
     from backend.claude_client import find_cli
     protocol(Path(home('.claude', 'CLAUDE.md')), remove)
+    said = hooks(Path(home('.claude', 'settings.json')), 'claude', remove)
     cli = find_cli()
     if not cli:
         return None if remove else 'uses the command line instead of the memory tools: the program "claude" was not found'
@@ -134,6 +216,7 @@ def claude(remove):
         done = run('add', '--scope', 'user', 'recollie', '--', PYTHON, MCP)
         if done.returncode:
             raise RuntimeError((done.stderr or done.stdout).strip()[:300])
+    return said
 
 
 def codex(remove):
@@ -183,6 +266,7 @@ def codex(remove):
     if Path(home('Documents', 'Codex')).is_dir():
         protocol(Path(home('Documents', 'Codex', 'AGENTS.md')), remove)
     skill(Path(home('.codex', 'skills')), remove)
+    return hooks(Path(home('.codex', 'hooks.json')), 'codex', remove)
 
 
 def servers(path, remove, entry=None, key='mcpServers'):
@@ -205,12 +289,16 @@ def gemini(remove):
         servers(Path(home('.gemini', *parts, 'mcp_config.json')), remove)
     protocol(Path(home('.gemini', 'GEMINI.md')), remove)
     skill(Path(home('.gemini', 'antigravity', '.agents', 'skills')), remove)
+    # Antigravity has no event for a message, but one before every step of its answer; Recollie hears the same message only once.
+    return own_hooks(Path(home('.gemini', 'config', 'hooks.json')), {event: {'type': 'command', 'command': command('antigravity', event), 'timeout': 5} for event in ('SessionStart', 'PreInvocation')}, remove, ('recollie',))
 
 
 def cursor(remove):
     """Cursor keeps its global rules in its settings window; the skill and what the server says of itself tell it when to ask."""
     servers(HOME / '.cursor' / 'mcp.json', remove)
     skill(HOME / '.cursor' / 'skills', remove)
+    shell = 'powershell' if paths.WINDOWS else ''
+    return own_hooks(HOME / '.cursor' / 'hooks.json', {event: {'command': command('cursor', event, shell), 'timeout': 5} for event in ('sessionStart', 'beforeSubmitPrompt')}, remove)
 
 
 def copilot(remove):
@@ -219,6 +307,7 @@ def copilot(remove):
         servers(ROAMING / 'Code' / 'User' / 'mcp.json', remove, {'type': 'stdio', 'command': PYTHON, 'args': [MCP]}, 'servers')
     protocol(HOME / '.copilot' / 'copilot-instructions.md', remove)
     skill(HOME / '.copilot' / 'skills', remove)
+    return own_hooks(HOME / '.copilot' / 'hooks' / 'recollie.json', {event: {'type': 'command', 'command': command('copilot', event), 'timeoutSec': 5} for event in ('sessionStart', 'userPromptSubmitted')}, remove)
 
 
 def opencode_version():
@@ -256,7 +345,32 @@ def opencode(remove):
     # Without this file OpenCode reads the one of Claude Code, which a new one would hide.
     if rules.exists() or not (HOME / '.claude' / 'CLAUDE.md').exists():
         protocol(rules, remove)
+    plugin, second = folder / 'plugins' / 'recollie.js', opencode_version().startswith('2.')
+    if remove or second:  # version 2 has plugins of another form, and how one puts a text beside a message there is not written down
+        if plugin.exists():
+            keep(plugin)
+            plugin.unlink()
+        return said or (None if remove else 'connected, but the memory comes only when the agent asks: OpenCode 2 has no documented way for more')
+    text = load(Path(__file__).with_name('opencode_plugin.js'))
+    made = text.replace("'@PAGE@'", json.dumps(PAGE)).replace("'@TOKEN@'", json.dumps(str(paths.ROOT / 'data' / 'api-token.txt')))
+    if load(plugin) != made:
+        save(plugin, made)
     return said
+
+
+def hermes_hook(text, remove):
+    """Hermes asks the person before it starts a new one. Where they have some of their own, theirs stay as they are and ours is left out."""
+    block = re.search(r'(?m)^hooks:[^\n]*\n(?:(?:[ \t]+|-[ \t])[^\n]*\n)*', text)  # Hermes writes this file anew, too, so only what is in it tells whose it is
+    listed = (yaml.safe_load(block[0]) or {}).get('hooks') if block else None
+    if listed and all('recall_hook.py' in json.dumps(one) for entries in listed.values() for one in entries or ()):
+        text = text[:block.start()] + 'hooks: {}\n' + text[block.end():]
+    if remove:
+        return text, None
+    if (yaml.safe_load(text) or {}).get('hooks'):
+        return text, 'connected, but the memory comes only when the agent asks: config.yaml has hooks of its own'
+    entry = f'hooks:\n  pre_llm_call:\n    - command: {json.dumps(command("hermes"))}\n      timeout: 5\n'
+    empty = re.compile(r'(?m)^hooks:[ \t]*(?:\{\}|null|~)?[ \t]*\n')
+    return (empty.sub(lambda _: entry, text, count=1) if empty.search(text) else (text if text.endswith('\n') or not text else text + '\n') + entry), None
 
 
 def hermes(remove):
@@ -272,15 +386,17 @@ def hermes(remove):
         entry = f'{gap}recollie:\n{gap * 2}command: {json.dumps(PYTHON)}\n{gap * 2}args: [{json.dumps(MCP)}]\n{gap * 2}timeout: 30\n{gap * 2}connect_timeout: 20\n'
         head = re.compile(r'(?m)^mcp_servers:[ \t]*(?:\{\}|null|~)?[ \t]*(?:#[^\n]*)?\n')
         text = head.sub(lambda _: 'mcp_servers:\n' + entry, text, count=1) if head.search(text) else text + ('\n' if text else '') + 'mcp_servers:\n' + entry
+    text, said = hermes_hook(text, remove)
     after = yaml.safe_load(text) or {}
     servers = dict(after.get('mcp_servers') or {})
     mine = servers.pop('recollie', None)
-    strip = lambda value: {key: part for key, part in value.items() if key != 'mcp_servers'}
+    strip = lambda value: {key: part for key, part in value.items() if key != 'mcp_servers' and not (key == 'hooks' and (not part or 'recall_hook.py' in json.dumps(part)))}
     if servers != others or strip(after) != strip(before) or (mine is None) != remove or mine and mine['args'] != [MCP]:
         raise RuntimeError('config.yaml has a form that this script does not know')
     save(path, text)
     protocol(options.AGENTS['hermes'][1][0] / 'SOUL.md', remove)
     skill(options.AGENTS['hermes'][1][0] / 'skills', remove)
+    return said
 
 
 AGENTS = {'claude': ('Claude Code', claude), 'codex': ('Codex', codex), 'antigravity': ('Antigravity and Gemini', gemini), 'cursor': ('Cursor', cursor),

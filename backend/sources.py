@@ -27,7 +27,7 @@ def source_time(value):
    return stamp.timestamp()
   except (TypeError,ValueError,OverflowError):return float('-inf')
 def clean_user(text):
- for tag in ('environment_context','ADDITIONAL_METADATA','USER_SETTINGS_CHANGE','recommended_plugins','permissions','appshot'):
+ for tag in ('environment_context','ADDITIONAL_METADATA','USER_SETTINGS_CHANGE','recommended_plugins','permissions','appshot','recollie-memory'):
   text=re.sub(r'<'+tag+r'\b[^>]*>[\s\S]*?</'+tag+r'>','',text)
  text=re.sub(r'</?USER_REQUEST>','',text)
  return text.replace('\r\n','\n').strip()
@@ -261,7 +261,13 @@ class ClaudeLog:
    return
   # What a schedule or the app put into the queue comes out of it with a mark: such words are not the person's.
   given=j.get({'user':'message','attachment':'attachment'}.get(kind,''))
-  if isinstance(given,dict) and (j.get('isMeta') or given.get('isMeta')):self.marked.append(text_parts(given.get('content',given.get('prompt')))[0])
+  given=given if isinstance(given,dict) else {}
+  if given and (j.get('isMeta') or given.get('isMeta')):self.marked.append(text_parts(given.get('content',given.get('prompt')))[0])
+  # What was typed in the middle of the work comes out of the queue as an attachment; with a picture, the words stand only there.
+  if kind=='attachment' and given.get('type')=='queued_command' and (given.get('origin') or {}).get('kind')=='human' and not j.get('isSidechain') and not given.get('isMeta'):
+   text=CLAUDE_NOISE.sub('',text_parts(given.get('prompt'))[0]).strip()
+   if text:self.queued.append((given.get('timestamp') or j.get('timestamp') or '',text))
+   return
   # Compaction summaries are written by Claude in the user role; they are not the user's words.
   if kind not in ('user','assistant') or j.get('isMeta') or j.get('isSidechain') or j.get('isCompactSummary') or j.get('isVisibleInTranscriptOnly'):return
   for key,field in (('id','sessionId'),('cwd','cwd'),('created','timestamp')):self.meta.setdefault(key,j.get(field))

@@ -9,7 +9,8 @@ import { ErrorNotice, Skeleton, useToast } from '../../ui/index.jsx';
 import { GoOn } from '../../ui/goon.jsx';
 import { opens } from '../../shell/ui-state.js';
 import { useProjects } from '../../shell/projects.js';
-import { approve, leaveOut } from '../memory/actions.js';
+import { approve, holds, leaveOut } from '../memory/actions.js';
+import { Helper } from '../../shell/Helper.jsx';
 
 /** What was worked on last, what comes next there, what Recollie is unsure about and what it learned. */
 export function Now() {
@@ -39,7 +40,7 @@ export function Now() {
         </div>
         <GoOn project={current.id} last={said?.agent || current.top_agent} dark />
       </section>
-      <Question />
+      <AtYourSide />
       <div className="two">
         <Learned />
         {others.length > 0 && (
@@ -72,6 +73,7 @@ export function Now() {
 function Beginning({ reading, error, reload }) {
   return (
     <div className="page narrow">
+      <Helper mood="sleeps" />
       <header className="page-head"><h1>{say('Nothing to go on with yet')}</h1>
         <p>{reading ? say('{n} conversation[s] were read, and no project is known yet. Add one, or choose in the settings who finds them.', { n: num(reading) })
           : say('Recollie looks for your conversations with your agents. The first ones show up here within a few minutes.')}</p></header>
@@ -81,16 +83,69 @@ function Beginning({ reading, error, reload }) {
   );
 }
 
-/** One thing at a time that Recollie could not decide itself. */
-function Question() {
+/** The dog: with a question while one waits, otherwise with what it last brought. One thing at a time. */
+function AtYourSide() {
+  const { data: inbox } = useQuery(INBOX);
+  const { data: against } = useQuery(at.contradictions);
+  const { data: told } = useQuery(at.told);
+  if (!inbox || !against || !told) return null;
+  if (against.items.length) return <Against pair={against.items[0]} more={against.items.length - 1} />;
+  if (inbox.items.length) return <Question data={inbox} />;
+  return <Quiet told={told} />;
+}
+
+/** Two decisions that cannot both hold, and nobody but the person knows which one does. */
+function Against({ pair, more }) {
   const toast = useToast();
-  const { data } = useQuery(INBOX);
-  const items = useMemo(() => [...(data?.items || [])].sort((a, b) => (b.triage?.score ?? 0) - (a.triage?.score ?? 0)), [data]);
+  const side = (record, when) => (
+    <div>
+      <small>{when}, {relative(record.at)}</small>
+      <button type="button" className="quote clamp-3" {...opens('record', record.id)}>{plain(record.title)}</button>
+    </div>
+  );
+  return (
+    <section className="ask-card with-dog">
+      <Helper mood="asks" />
+      <div>
+        <h2>{say('Which of these holds?')}</h2>
+        <div className="against">{side(pair.older, say('Earlier'))}{side(pair.newer, say('Later'))}</div>
+        <small>{projectName(pair.project)}{more > 0 && `, ${say('{n} more question[s]', { n: num(more) })}`}</small>
+      </div>
+      <div className="ask-answers">
+        <button type="button" className="btn btn-primary" onClick={() => holds(pair, pair.newer.id, toast)}>{say('The later one')}</button>
+        <button type="button" className="btn" onClick={() => holds(pair, pair.older.id, toast)}>{say('The earlier one')}</button>
+        <button type="button" className="btn btn-quiet" onClick={() => holds(pair, 'both', toast)}>{say('Both')}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Nothing waits: what it did lately, and early in the week the one that is over. */
+function Quiet({ told }) {
+  const brought = told.latest && Date.now() - new Date(told.latest).getTime() < 864e5;
+  const early = (new Date().getDay() + 6) % 7 < 3;
+  const last = new Date();
+  last.setDate(last.getDate() - 7);
+  return (
+    <section className="side-note">
+      <Helper mood={brought ? 'brings' : 'sits'} />
+      <p>
+        {told.times > 0 ? <Link to="/hafiza/hatirlatma">{say('I reminded your agents {n} time[s] in the last seven days.', { n: num(told.times) })}</Link> : say('Nothing waits for you. I keep listening.')}
+        {early && <>{' '}<Link to={`/hafta?gun=${dayKey(last)}`}>{say('Look back at last week')}</Link></>}
+      </p>
+    </section>
+  );
+}
+
+/** A record nobody but the person can judge. */
+function Question({ data }) {
+  const toast = useToast();
+  const items = useMemo(() => [...data.items].sort((a, b) => (b.triage?.score ?? 0) - (a.triage?.score ?? 0)), [data]);
   const one = items[0];
-  if (!one) return null;
   const everywhere = one.project === 'Genel';
   return (
-    <section className="ask-card">
+    <section className="ask-card with-dog">
+      <Helper mood="asks" />
       <div>
         <h2>{say('Should your agents remember this?')}</h2>
         <button type="button" className="quote clamp-2" {...opens('record', one.id)}>{plain(titleIsText(one.title, one.excerpt) ? one.excerpt : one.title)}</button>

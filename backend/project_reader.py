@@ -9,7 +9,7 @@ import re
 import threading
 import time
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from . import ai, links, projects, steward
@@ -318,18 +318,19 @@ def fill():
 
 
 def worker():
-    failures, ready, first, settled = 0, 0, fill(), False
+    failures, ready, first, settled, tried = 0, 0, fill(), False, None
     while True:
         asked = _wake.wait(300)
         _wake.clear()
-        if not STORE.status.get('last_scan') or not (asked or alone() or steward.settings().get('auto') and (first or time.monotonic() >= ready)):
+        if not STORE.status.get('last_scan') or not (asked or alone() or steward.settings()['auto'] and (first or time.monotonic() >= ready and turn_of_reading(tried))):
             continue  # after the first start the conversations have to be collected before anybody reads them
         try:
             if not settled:  # an update can have brought other rules
                 links.settle(STORE)
                 settled = True
             if catch_up(asked or first):
-                ready = time.monotonic() + PAUSE
+                ready, tried = time.monotonic() + PAUSE, now()
+                STORE.meta('projects_read', tried)
             failures = first = 0
             if STATE['error']:
                 tell(error=None)
@@ -337,6 +338,12 @@ def worker():
             failures += 1
             ready = time.monotonic() + min(PAUSE * 2 ** failures, 86400)
             tell(error=str(error)[:300])
+
+
+def turn_of_reading(tried):
+    """New conversations find their project soon. Who wants the work done once a day or less often gets this part of it then, too."""
+    last = steward.moment(tried or STORE.meta('projects_read'))
+    return steward.settings()['hours'] < 24 or not last or steward.due(last) <= datetime.now(timezone.utc)
 
 
 # ---- API ---------------------------------------------------------------------------------

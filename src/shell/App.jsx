@@ -1,5 +1,5 @@
 import { LOCALE, say } from '../lib/lang.js';
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, Link, navigate } from '../lib/router.js';
 import { match } from '../lib/match.js';
 import { at } from '../lib/data.js';
@@ -7,7 +7,8 @@ import { useLive, useQuery } from '../lib/store.js';
 import { brief, num } from '../lib/format.js';
 import { ToastProvider, Kbd, Button, ErrorBoundary } from '../ui/index.jsx';
 import { Brand } from './Brand.jsx';
-import { CalendarDays, FolderOpen, House, Library, Plus, Search as Glass, Settings as Gear } from 'lucide-react';
+import { Pack } from './Pack.jsx';
+import { Archive as Box, CalendarDays, Ellipsis, FolderOpen, House, Library, ListChecks, MessagesSquare, Plus, Search as Glass, Settings as Gear, Waypoints } from 'lucide-react';
 import { coloursOf, pictureOf } from '../screens/projects/Cover.jsx';
 import { useMotion } from './prefs.js';
 import { AREAS, areaFor, parsePanel } from './nav.js';
@@ -20,12 +21,14 @@ import { Now } from '../screens/now/Now.jsx';
 import { Welcome } from '../screens/now/Welcome.jsx';
 import { SearchPage } from '../screens/now/Search.jsx';
 import { Today } from '../screens/today/Today.jsx';
+import { Week } from '../screens/today/Week.jsx';
 import { History } from '../screens/today/History.jsx';
 import { Projects } from '../screens/projects/Projects.jsx';
 import { ProjectDetail } from '../screens/projects/ProjectDetail.jsx';
 import { TaskBoardPage } from '../screens/projects/TaskBoard.jsx';
 import { Known } from '../screens/memory/Known.jsx';
 import { Memory } from '../screens/memory/Memory.jsx';
+import { Atlas } from '../screens/memory/Atlas.jsx';
 import { Archive } from '../screens/archive/Archive.jsx';
 import { ConversationPage } from '../screens/archive/Conversation.jsx';
 import { System } from '../screens/system/System.jsx';
@@ -38,13 +41,15 @@ const ROUTES = [
   ['/hafiza', () => <Known />],
   ['/hafiza/bekleyen', () => <Memory tab="inbox" />],
   ['/hafiza/kayitlar', () => <Memory tab="records" />],
-  ['/hafiza/atlas', () => <Memory tab="atlas" />],
+  ['/hafiza/hatirlatma', () => <Memory tab="told" />],
+  ['/atlas', () => <Atlas />],
+  ['/hafiza/atlas', () => <Atlas />],
   ['/takvim', () => <History />],
+  ['/hafta', () => <Week />],
   ['/gun/:day', ({ day }) => <Today day={day} />],
   ['/arsiv', () => <Archive tab="conversations" />],
   ['/arsiv/konusma/:hash', ({ hash }) => <ConversationPage hash={hash} />],
   ['/arsiv/dosyalar', () => <Archive tab="files" />],
-  ['/arsiv/kisiler', () => <Archive tab="people" />],
   ['/arsiv/arsivlenenler', () => <Archive tab="archived" />],
   ['/projeler', () => <Projects />],
   ['/projeler/isler', () => <TaskBoardPage />],
@@ -83,8 +88,9 @@ function LiveState() {
   return null;
 }
 
-const BESIDE = 7;
-const SIGNS = { now: House, memory: Library, history: CalendarDays, projects: FolderOpen };
+const BESIDE = 9; // and never more than there is room for: the menu does not scroll
+const ROW = { pictured: 50, plain: 42 }; // with the space below it (shell.css)
+const SIGNS = { now: House, tasks: ListChecks, memory: Library, atlas: Waypoints, history: CalendarDays, conversations: MessagesSquare, archive: Box, projects: FolderOpen };
 
 /** A project in the menu, with a mark in its colours. A picture of its own lies behind the name. */
 function SideProject({ project, cover, open }) {
@@ -105,12 +111,28 @@ function Side({ path }) {
   const { data: covers } = useQuery(at.covers);
   const area = areaFor(path)?.key;
   const open = projects.findIndex((p) => path === `/projeler/${p.id}`);
-  const shown = open >= BESIDE ? [...projects.slice(0, BESIDE - 1), projects[open]] : projects.slice(0, BESIDE);
-  const agents = (settings?.agents || []).filter((a) => a.read && a.installed).map((a) => a.name);
+  const list = useRef(null);
+  const [room, setRoom] = useState(0);
+  useLayoutEffect(() => {
+    const look = new ResizeObserver(([entry]) => setRoom(entry.contentRect.height));
+    look.observe(list.current);
+    return () => look.disconnect();
+  }, []);
+  // The open project always stands there; the others in the order of their last activity, as many as fit.
+  const wanted = open >= 0 ? [projects[open], ...projects.filter((_, i) => i !== open)] : projects;
+  let left = room;
+  const fitting = new Set();
+  for (const p of wanted.slice(0, BESIDE)) {
+    left -= covers?.covers[p.id]?.url ? ROW.pictured : ROW.plain;
+    if (left < -4) break;
+    fitting.add(p.id);
+  }
+  const shown = projects.filter((p) => fitting.has(p.id));
+  const agents = (settings?.agents || []).filter((a) => a.read && a.installed);
   const review = overview?.counts?.review;
   return (
     <header className="side">
-      <Link to="/" className="wordmark" aria-label={say('Recollie start page')}><Brand /></Link>
+      <Brand />
       <Link to="/ara" className="side-search" aria-current={area === 'search' ? 'page' : undefined}><Glass className="only-narrow" aria-hidden="true" /><span>{say('Search everything')}</span><Kbd>Ctrl K</Kbd></Link>
       <nav className="side-nav" aria-label={say('Main navigation')}>
         {AREAS.map((a) => {
@@ -125,13 +147,13 @@ function Side({ path }) {
           <Link to="/projeler" className="side-title" id="side-projects" aria-current={path === '/projeler' ? 'page' : undefined}><span>{say('Projects')}</span></Link>
           <button type="button" className="side-add" aria-label={say('Add a project')} title={say('Add a project')} onClick={() => openComposer('project')}><Plus aria-hidden="true" /></button>
         </div>
-        {shown.map((p) => <SideProject key={p.id} project={p} cover={covers?.covers[p.id]} open={path === `/projeler/${p.id}`} />)}
+        <div className="side-list" ref={list}>{shown.map((p) => <SideProject key={p.id} project={p} cover={covers?.covers[p.id]} open={path === `/projeler/${p.id}`} />)}</div>
         {projects.length > shown.length && <Link to="/projeler" className="side-all">{say('All {n} projects', { n: num(projects.length) })}</Link>}
       </nav>
       <div className="side-foot">
         <LiveState />
-        {agents.length > 0 && <p><strong>{say('{n} agent[s] connected', { n: agents.length })}</strong><br />{agents.join(', ')}</p>}
-        <nav className="side-nav"><Link to="/ayarlar" aria-current={area === 'settings' ? 'page' : undefined}><Gear aria-hidden="true" /><span>{say('Settings')}</span></Link></nav>
+        {agents.length > 0 && <Pack agents={agents} />}
+        <nav className="side-nav"><Link to="/ayarlar" aria-current={area === 'settings' ? 'page' : undefined}><Gear aria-hidden="true" /><span>{say('Settings')}</span>{settings?.new_version && <small className="new-version">{say('New version')}</small>}</Link></nav>
       </div>
     </header>
   );
@@ -141,16 +163,28 @@ function Side({ path }) {
 function Bar({ path }) {
   const { data: overview } = useQuery(at.overview);
   const area = areaFor(path)?.key;
+  const [more, setMore] = useState(false);
+  useEffect(() => { setMore(false); }, [path]);
+  const rest = AREAS.filter((a) => !a.first);
   return (
+    <>
+    {more && <div className="bar-veil" onClick={() => setMore(false)} aria-hidden="true" />}
+    {more && (
+      <nav className="bar-more" id="bar-more" aria-label={say('More')}>
+        {rest.map((a) => { const Sign = SIGNS[a.key]; return <Link key={a.key} to={a.path} aria-current={area === a.key ? 'page' : undefined}><Sign aria-hidden="true" /><span>{a.label}</span></Link>; })}
+      </nav>
+    )}
     <nav className="bar" aria-label={say('Main navigation')}>
-      {[...AREAS, { key: 'projects', path: '/projeler', label: say('Projects') }].map((a) => {
+      {[...AREAS.filter((a) => a.first), { key: 'projects', path: '/projeler', label: say('Projects') }].map((a) => {
         const Sign = SIGNS[a.key];
         const waiting = a.key === 'memory' && overview?.counts?.review;
         return <Link key={a.key} to={a.path} aria-current={area === a.key ? 'page' : undefined}>
           <i><Sign aria-hidden="true" />{waiting > 0 && <small title={say('records waiting for your review')}>{num(waiting)}</small>}</i><span>{a.label}</span>
         </Link>;
       })}
+      <button type="button" aria-expanded={more} aria-controls="bar-more" data-on={rest.some((a) => a.key === area) || undefined} onClick={() => setMore(!more)}><i><Ellipsis aria-hidden="true" /></i><span>{say('More')}</span></button>
     </nav>
+    </>
   );
 }
 

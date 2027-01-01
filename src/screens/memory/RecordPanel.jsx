@@ -1,5 +1,5 @@
 import { say } from '../../lib/lang.js';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Check, Pencil, Pin, PinOff, Archive, Undo2, Link2, History, Quote, ExternalLink, Trash2, ListFilter, Plus, RotateCcw } from 'lucide-react';
 import { patch, post, del } from '../../lib/api.js';
 import { useQuery } from '../../lib/store.js';
@@ -10,7 +10,9 @@ import { fullDate, num, relative, shortId, unescaped } from '../../lib/format.js
 import {
   Button, StatusBadge, KindBadge, Agent, Badge, Prose, Skeleton, ErrorNotice, Tabs, Field, Notice, Empty, When, useToast, useDebounced, ConfirmButton,
 } from '../../ui/index.jsx';
-import { opens } from '../../shell/ui-state.js';
+import { openPanel, opens } from '../../shell/ui-state.js';
+import { Given } from './Told.jsx';
+import { Ties } from './Atlas.jsx';
 
 export function RecordPanel({ id }) {
   const { data: record, error, loading, reload } = useQuery(at.record(id));
@@ -106,7 +108,18 @@ function RecordActions({ record, onEdit }) {
   );
 }
 
+/** What the atlas found to belong to this record. */
+function useTies(id) {
+  const { data: net } = useQuery(at.atlas);
+  return useMemo(() => {
+    const nodes = new Map((net?.nodes || []).map((n) => [n.id, { id: n.id, label: n.title, project: n.project, record: n }]));
+    const end = (key) => nodes.get(key) || { id: key, label: key.replace(/^project /, ''), project: '' };
+    return (net?.links || []).filter((l) => (l.a === id || l.b === id) && ['same', 'related', 'concerns', 'guess'].includes(l.type)).map((l) => ({ ...l, a: end(l.a), b: end(l.b) }));
+  }, [net, id]);
+}
+
 function RecordContent({ record }) {
+  const ties = useTies(record.id);
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <Prose text={unescaped(record.body)} />
@@ -118,6 +131,8 @@ function RecordContent({ record }) {
         {(record.valid_from || record.valid_until) && <><dt>{say('Valid')}</dt><dd>{record.valid_from ? fullDate(record.valid_from) : say('No start')} → {record.valid_until ? fullDate(record.valid_until) : say('no end')}</dd></>}
         {record.superseded_by && <><dt>{say('Replaced by')}</dt><dd><button type="button" className="link" {...opens('record', record.superseded_by)}>{shortId(record.superseded_by)}</button></dd></>}
       </dl>
+      {ties.length > 0 && <section><h3 className="ties-head">{say('What it is connected with')}</h3><Ties threads={ties} id={record.id} onChoose={(p) => openPanel('record', p.id)} /></section>}
+      <Given id={record.id} />
       {record.history?.length > 0 && (
         <div style={{ display: 'grid', gap: 8 }}>
           <span className="label">{say('History')}</span>
@@ -157,7 +172,7 @@ function Links({ record }) {
   const [query, setQuery] = useState('');
   const [type, setType] = useState('related_to');
   const q = useDebounced(query, 250);
-  const { data: found } = useQuery(q.length > 1 ? at.records({ q, limit: 8 }) : null);
+  const { data: hits } = useQuery(q.length > 1 ? at.records({ q, limit: 8 }) : null);
   async function link(target) {
     try {
       await post('/api/v2/relationships', { fromId: record.id, toId: target.id, type });
@@ -172,9 +187,11 @@ function Links({ record }) {
       toast(say('Relation removed'));
     } catch (error) { toast(error.message, { tone: 'error' }); }
   }
+  const found = useTies(record.id);
   const linked = Object.fromEntries((record.linked || []).map((l) => [l.id, l]));
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      {found.length > 0 && <section><h3 className="ties-head">{say('Found by itself')}</h3><Ties threads={found} id={record.id} onChoose={(p) => openPanel('record', p.id)} /></section>}
       {record.relationships?.length ? (
         <div className="list panel">
           {record.relationships.map((rel) => {
@@ -191,7 +208,7 @@ function Links({ record }) {
             );
           })}
         </div>
-      ) : <Empty icon={Link2} title={say('No relations')}>{say('You can connect records that support, contradict or replace this one.')}</Empty>}
+      ) : found.length ? null : <Empty icon={Link2} title={say('No relations')}>{say('You can connect records that support, contradict or replace this one.')}</Empty>}
       {adding ? (
         <div className="panel panel-pad" style={{ display: 'grid', gap: 10 }}>
           <div className="form-grid">
@@ -203,7 +220,7 @@ function Links({ record }) {
             <Field label={say('Search records')}><input className="input" id="rel-query" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={say('Title or content')} /></Field>
           </div>
           <div className="list">
-            {(found?.items || []).filter((r) => r.id !== record.id).map((r) => (
+            {(hits?.items || []).filter((r) => r.id !== record.id).map((r) => (
               <button key={r.id} type="button" className="item" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }} onClick={() => link(r)}>
                 <span className="item-main"><span className="item-title">{r.title}</span><span className="item-sub">{projectName(r.project)} · {kindLabel(r.kind)}</span></span>
                 <Plus size={15} />

@@ -56,6 +56,7 @@ class Meaning:
         with store.lock:
             store.db.execute(TABLE)
             store.db.commit()
+            store.watch('note_vectors')
             rows = store.db.execute('select id,mark,vector from note_vectors').fetchall()
         self.vectors = {row['id']: (row['mark'], array('f', row['vector'])) for row in rows}
 
@@ -70,18 +71,24 @@ class Meaning:
         self.quiet_until = time.monotonic() + REST
         self.away = not isinstance(error, urllib.error.HTTPError)  # who answers with an error is there
 
-    def scores(self, query, notes):
-        """How near each record is to the question, or {} when the model cannot say."""
+    def scores(self, query, notes, patience=PATIENCE):
+        """How near each record is to the question, or {} when the model cannot say. Who waits for less than usual does not silence it for the others."""
         vectors = self.vectors  # the other thread puts a new one in its place
         if not query.strip() or not vectors or options.load().get('meaning') is False or time.monotonic() < self.quiet_until:
             return {}
         try:
-            question = self.ask([QUESTION + query], PATIENCE)[0]
+            question = self.ask([QUESTION + query], patience)[0]
         except WRONG as error:
-            self.failed(error)
+            if patience == PATIENCE:
+                self.failed(error)
             return {}
         self.quiet_until = 0
         return {n['id']: sum(map(mul, question, vectors[n['id']][1])) for n in notes if n['id'] in vectors}
+
+    def alike(self, one, other):
+        """How near two records are to each other, 0 when one of them has no numbers yet."""
+        vectors = self.vectors
+        return sum(map(mul, vectors[one['id']][1], vectors[other['id']][1])) if one['id'] in vectors and other['id'] in vectors else 0
 
     def tend(self):
         """Give every valid record its numbers, and forget those of records that are gone."""
@@ -90,10 +97,10 @@ class Meaning:
         for at in range(0, len(missing), BATCH):
             part = missing[at:at + BATCH]
             found = self.ask([text_of(n) for n, _ in part], 120)
+            self.vectors = {**self.vectors, **{n['id']: (mark, vector) for (n, mark), vector in zip(part, found)}}  # first here: the commit tells the atlas to look
             with self.store.lock:
                 self.store.db.executemany('insert or replace into note_vectors values(?,?,?)', [(n['id'], mark, vector.tobytes()) for (n, mark), vector in zip(part, found)])
                 self.store.db.commit()
-            self.vectors = {**self.vectors, **{n['id']: (mark, vector) for (n, mark), vector in zip(part, found)}}
         gone = [id for id in self.vectors if id not in notes]
         if gone:
             with self.store.lock:

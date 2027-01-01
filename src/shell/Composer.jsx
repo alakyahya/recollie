@@ -9,7 +9,7 @@ import { Dialog, Field, Button, ErrorNotice, Chip, useToast } from '../ui/index.
 import { closeComposer, openPanel } from './ui-state.js';
 import { navigate } from '../lib/router.js';
 
-const TITLES = { record: say('New memory record'), task: say('New task'), project: say('New project'), person: say('New person'), journal: say('Journal note') };
+const TITLES = { record: say('New memory record'), task: say('New task'), project: say('New project'), journal: say('Journal note') };
 
 export function Composer({ type, preset }) {
   const toast = useToast();
@@ -18,7 +18,7 @@ export function Composer({ type, preset }) {
   const [form, setForm] = useState({
     title: '', body: '', kind: 'Not', status: 'Taslak', project: projectName('Genel'), tags: '',
     project_id: '', priority: 'normal', task_status: 'todo', due_date: '',
-    purpose: '', state: 'active', next_step: '', relationship: '', contact: '',
+    purpose: '', state: 'active', next_step: '',
     day: dayKey(), mood: '', ...preset,
   });
   const [busy, setBusy] = useState(false);
@@ -46,10 +46,6 @@ export function Composer({ type, preset }) {
         created = await post('/api/v2/projects', { title: form.title.trim(), body: form.body, properties: {
           purpose: form.purpose, state: form.state, next_step: form.next_step } });
         navigate(`/projeler/${created.id}`);
-      } else if (type === 'person') {
-        created = await post('/api/v2/people', { title: form.title.trim(), body: form.body, properties: {
-          relationship: form.relationship, contact: form.contact } });
-        openPanel('person', created.id);
       } else if (type === 'journal') {
         created = await post('/api/v2/journal', { title: form.title.trim() || say('Journal · {day}', { day: form.day }), body: form.body, properties: {
           day: form.day, mood: form.mood } });
@@ -63,7 +59,7 @@ export function Composer({ type, preset }) {
     }
   }
 
-  const titleLabel = { record: say('Title'), task: say('What is to be done?'), project: say('Name of the project'), person: say('Name'), journal: say('Title (optional)') }[type];
+  const titleLabel = { record: say('Title'), task: say('What is to be done?'), project: say('Name of the project'), journal: say('Title (optional)') }[type];
   return (
     <Dialog open onClose={closeComposer} title={TITLES[type]}>
       <form onSubmit={submit} style={{ display: 'contents' }}>
@@ -128,15 +124,6 @@ export function Composer({ type, preset }) {
                 </Field>
                 <Field label={say('Next step')}><input className="input" id="composer-next" value={form.next_step} onChange={set('next_step')} /></Field>
               </div>
-            </>
-          )}
-          {type === 'person' && (
-            <>
-              <div className="form-grid">
-                <Field label={say('Relationship')}><input className="input" id="composer-relationship" value={form.relationship} onChange={set('relationship')} placeholder={say('Colleague, customer…')} /></Field>
-                <Field label={say('Contact')}><input className="input" id="composer-contact" value={form.contact} onChange={set('contact')} /></Field>
-              </div>
-              <Field label="Not"><textarea className="textarea" id="composer-person-body" value={form.body} onChange={set('body')} rows={3} /></Field>
             </>
           )}
           {type === 'journal' && (

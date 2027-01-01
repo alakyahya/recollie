@@ -84,6 +84,27 @@ class ConnectTests(unittest.TestCase):
         for name in ('.codex/AGENTS.md', 'AppData/Local/hermes/SOUL.md', '.codex/skills/recollie-shared-memory'):
             self.assertFalse(self.path(name).exists(), name)
 
+    def test_the_hook_stands_beside_those_of_the_person(self):
+        mine = {'hooks': {'UserPromptSubmit': [{'hooks': [{'type': 'command', 'command': 'mine'}]}], 'Stop': []}, 'theme': 'x'}
+        self.put('.claude/settings.json', json.dumps(mine))
+        self.run_connect(['claude', 'codex'])
+        first = self.snapshot()
+        self.run_connect(['claude', 'codex'])
+        self.assertEqual(self.snapshot(), first)
+        claude, codex = (json.loads(self.text(name)) for name in ('.claude/settings.json', '.codex/hooks.json'))
+        self.assertEqual((claude['theme'], claude['hooks']['UserPromptSubmit'][0]), ('x', mine['hooks']['UserPromptSubmit'][0]))
+        self.assertEqual(claude['hooks']['UserPromptSubmit'][1]['hooks'][0]['args'][-1], 'claude')
+        self.assertEqual(set(codex['hooks']), {'SessionStart', 'UserPromptSubmit'})
+        self.run_connect(['claude', 'codex'], remove=True)
+        self.assertEqual(json.loads(self.text('.claude/settings.json')), mine)
+        self.assertFalse(self.path('.codex/hooks.json').exists())
+
+    def test_settings_that_cannot_be_read_stay_and_the_rest_is_connected(self):
+        self.put('.codex/hooks.json', '{ // mine\n}')
+        self.assertIn('only when the agent asks', self.run_connect(['codex'])['codex'])
+        self.assertEqual(self.text('.codex/hooks.json'), '{ // mine\n}')
+        self.assertIn('[mcp_servers.recollie]', self.text('.codex/config.toml'))
+
     def test_only_the_chosen_ones_and_an_unreadable_file_stays(self):
         self.put('.codex/config.toml', 'broken = [')
         before = self.snapshot()
@@ -91,6 +112,34 @@ class ConnectTests(unittest.TestCase):
         self.assertEqual(list(result), ['codex'])
         self.assertTrue(result['codex'].startswith('failed'))
         self.assertEqual(self.snapshot(), before)
+
+    def test_the_other_agents_get_the_hook_in_their_own_form(self):
+        for folder in (PROGRAMS + '/Cursor/User/globalStorage', '.copilot'):
+            self.path(folder).mkdir(parents=True)
+        self.put('.cursor/hooks.json', json.dumps({'version': 1, 'hooks': {'beforeSubmitPrompt': [{'command': 'mine'}], 'stop': [{'command': 'mine'}]}}))
+        self.put('.gemini/config/hooks.json', json.dumps({'mine': {'Stop': [{'type': 'command', 'command': 'mine'}]}}))
+        agents = ['cursor', 'copilot', 'antigravity', 'hermes']
+        self.assertEqual(self.run_connect(agents), dict.fromkeys(agents, 'connected'))
+        once = self.snapshot()
+        self.run_connect(agents)
+        self.assertEqual(self.snapshot(), once)
+        cursor, copilot, antigravity = (json.loads(self.text(name)) for name in ('.cursor/hooks.json', '.copilot/hooks/recollie.json', '.gemini/config/hooks.json'))
+        self.assertEqual([one['command'] == 'mine' for one in cursor['hooks']['beforeSubmitPrompt']], [True, False])
+        self.assertEqual((set(cursor['hooks']), set(copilot['hooks'])), ({'beforeSubmitPrompt', 'stop', 'sessionStart'}, {'sessionStart', 'userPromptSubmitted'}))
+        self.assertEqual((set(antigravity), set(antigravity['recollie'])), ({'mine', 'recollie'}, {'SessionStart', 'PreInvocation'}))
+        hermes = yaml.safe_load(self.text(HERMES_PLACE + '/config.yaml'))
+        self.assertIn('recall_hook.py', hermes['hooks']['pre_llm_call'][0]['command'])
+        self.put(HERMES_PLACE + '/config.yaml', yaml.safe_dump(hermes))  # Hermes writes its settings anew
+        self.assertEqual(self.run_connect(agents, True), dict.fromkeys(agents, 'disconnected'))
+        self.assertEqual(json.loads(self.text('.cursor/hooks.json'))['hooks'], {'beforeSubmitPrompt': [{'command': 'mine'}], 'stop': [{'command': 'mine'}]})
+        self.assertEqual(set(json.loads(self.text('.gemini/config/hooks.json'))), {'mine'})
+        self.assertFalse(self.path('.copilot/hooks/recollie.json').exists())
+        self.assertFalse(yaml.safe_load(self.text(HERMES_PLACE + '/config.yaml'))['hooks'])
+
+    def test_hooks_that_hermes_has_already_stay(self):
+        self.put(HERMES_PLACE + '/config.yaml', HERMES + 'hooks:\n  pre_llm_call:\n    - command: mine\n')
+        self.assertIn('hooks of its own', self.run_connect(['hermes'])['hermes'])
+        self.assertEqual(yaml.safe_load(self.text(HERMES_PLACE + '/config.yaml'))['hooks'], {'pre_llm_call': [{'command': 'mine'}]})
 
     def test_a_rule_somebody_wrote_for_it_is_enough(self):
         self.put('.claude/CLAUDE.md', 'Ask C:/x/scripts/memory_cli.py first.\n')
@@ -114,7 +163,11 @@ class ConnectTests(unittest.TestCase):
         self.assertEqual((read(PROGRAMS + '/Code/User/mcp.json')['servers']['recollie']['type'], read(PROGRAMS + '/Code/User/mcp.json')['inputs']), ('stdio', []))
         self.assertEqual((read('.config/opencode/opencode.json')['theme'], read('.config/opencode/opencode.json')['mcp']['recollie']['enabled']), ('mine', True))
         self.assertEqual(set(read(PROGRAMS + '/Claude/claude_desktop_config.json')), {'globalShortcut', 'mcpServers'})
+        plugin = self.text('.config/opencode/plugins/recollie.js')
+        self.assertIn('/api/recall', plugin)
+        self.assertNotIn("'@", plugin)
         self.run_connect(['cursor', 'copilot', 'opencode', 'claude-desktop'], remove=True)
+        self.assertFalse(self.path('.config/opencode/plugins/recollie.js').exists())
         after = self.snapshot()
         for name in before:
             if name.endswith('.json'):

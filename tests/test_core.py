@@ -95,6 +95,33 @@ class MemoryTests(unittest.TestCase):
   # A copy from before this was known learns it from the same log, though no word changed.
   self.s.db.execute('update conversations set messages=?',(pack([{**t,'source_origin':{'kind':'human','thread_source':'queued'}} for t in stored()]),));self.s.db.commit()
   self.assertEqual((who(stored()),self.s.capture(c),who(stored()),len(self.s.all_notes())),(['human']*5,'unchanged',kinds,2))
+ def test_what_was_typed_in_the_middle_of_the_work_is_read_where_the_queue_keeps_no_words(self):
+  own='Kapak yazılarında her zaman kalın yazı kullan kanka.';other='Kapakları asla bana sormadan yayınlama kanka.'
+  def came(text,who,**more):return {'type':'attachment','attachment':{'type':'queued_command','commandMode':'prompt','prompt':[{'type':'text','text':text},{'type':'image','source':{'data':'x'}}],'origin':{'kind':who}},**more}
+  lines=[{'type':'user','message':{'role':'user','content':'Başla'}},{'type':'queue-operation','operation':'enqueue'},came(own,'human'),came(own,'human'),came('<task-notification>\nbitti\n</task-notification>','task-notification'),came(other,'peer'),came(other,'human',isSidechain=True)]
+  log=Path(self.temp.name)/'.claude/projects/C--Work/m.jsonl';log.parent.mkdir(parents=True)
+  log.write_text('\n'.join(json.dumps({'sessionId':'m','timestamp':f'2026-01-01T10:00:{n:02}Z',**line}) for n,line in enumerate(lines)),encoding='utf-8')
+  [c]=read_source(log);self.assertEqual([(t['text'],t['source_origin']['kind']) for t in c['turns']],[('Başla','user_role'),(own,'human')])
+  self.s.capture(c);self.assertEqual([(n['body'],n['sources'][0]['turn']) for n in self.s.all_notes()],[(own,1)])
+ def test_a_quote_keeps_pointing_at_its_message_when_earlier_ones_are_found_later(self):
+  own='Kapak yazılarında her zaman kalın yazı kullan kanka.'
+  def talk(*texts):return conversation('Claude','q',[turn('user',t) for t in texts],'q.jsonl')
+  self.s.capture(talk('Başla',own,'Devam'));[n]=self.s.all_notes();self.assertEqual(n['sources'][0]['turn'],1)
+  self.s.capture(talk('Başla','Arada yazılan','Bir de bu',own,'Devam','Bitti'));[n]=self.s.all_notes();source=n['sources'][0]
+  self.assertEqual((source['turn'],self.s.conversation(source['conversation'])['turns'][source['turn']]['text'],n['revision']),(3,own,1))
+  # One that had moved before anybody looked after it is put right once.
+  n=self.s.note(n['id']);n['sources'][0]['turn']=0;self.s._index_note(n);self.s.db.commit();self.s.meta('evidence-places','');self.s._tend()
+  self.assertEqual(self.s.all_notes()[0]['sources'][0]['turn'],3)
+ def test_a_quote_is_found_again_where_its_part_of_the_conversation_went_on_as_a_new_one(self):
+  own='Kapak yazılarında her zaman kalın yazı kullan kanka.'
+  def talk(id,*texts):return conversation('Codex',id,[turn('user',t) for t in texts],id+'.jsonl')
+  self.s.capture(talk('first','Başla','Devam'));self.s.capture(talk('second','Merhaba',own));[n]=self.s.all_notes();right=dict(n['sources'][0])
+  def moved():
+   n=self.s.all_notes()[0];first=self.s.db.execute("select hash from conversations where session_id='first'").fetchone()[0]
+   n['sources'][0].update(conversation=first,session_id='first',turn=9);self.s._index_note(n);self.s.db.commit();self.s.meta('evidence-places','1');self.s._tend()
+   s=self.s.all_notes()[0]['sources'][0];return s['conversation'],s['session_id'],s['turn']
+  self.assertEqual(moved(),(right['conversation'],'second',1))
+  self.s.capture(talk('third',own));self.assertEqual(moved()[1:],('first',9))  # it stands in two places: nobody knows which one was meant
  def test_the_goal_of_the_person_is_taken_out_of_the_order_that_repeats_it(self):
   own='Kapak yazılarında her zaman kalın yazı kullan kanka.';rule='Hedef bitene kadar bu kuralları her zaman aynen uygula ve asla durma.'
   for n,tag in enumerate(('objective','untrusted_objective')):

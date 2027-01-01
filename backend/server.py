@@ -42,7 +42,7 @@ async def lifespan(app):
   else:import fcntl;fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
  except OSError:raise RuntimeError('Recollie memory service is already running')
  anyio.to_thread.current_default_thread_limiter().total_tokens=8  # every worker thread keeps its own database connections open
- setup_calendar(store);setup_files(store);thread=threading.Thread(target=worker,daemon=True,name='memory-worker');thread.start();threading.Thread(target=store.meaning.run,args=(stop,),daemon=True,name='meaning').start();LOG.info('Recollie started')
+ setup_calendar(store);setup_files(store);thread=threading.Thread(target=worker,daemon=True,name='memory-worker');thread.start();threading.Thread(target=store.meaning.run,args=(stop,),daemon=True,name='meaning').start();program.setup(store,stop);copies.start(stop);LOG.info('Recollie started')
  try:yield
  finally:stop.set();thread.join(5);handle.close()  # the lock goes with it
 app=FastAPI(title='Recollie',lifespan=lifespan)
@@ -76,6 +76,11 @@ def conversation(sha):
  except KeyError:raise HTTPException(404,say('The source was not found'))
 @app.get('/api/context')
 def context(query:str='',project:str='Tümü',budget:int=2000,agent:str='unknown'):return store.context(query,project,budget,agent)
+@app.post('/api/recall')
+def recall(data:dict=Body(...)):
+ """What the hook of an agent (scripts/recall_hook.py) puts beside a message of the person; mostly nothing."""
+ given={key:str(data.get(key) or '') for key in ('cwd','agent','session')}
+ return {'text':store.welcome(**given) if data.get('event')=='SessionStart' else store.recall(str(data.get('prompt') or ''),**given)}
 @app.get('/api/evidence/find')
 def find_evidence(quote:str,agent:str=''):
  if len(quote)<12:raise HTTPException(422,say('An exact quote of at least 12 characters is needed'))
@@ -204,13 +209,16 @@ app.include_router(domain_router)
 
 from .api_v3 import router as v3_router,setup as setup_v3,overview_answer,month_answer,year_answer,triage_answer
 setup_v3(store);app.include_router(v3_router)
-from . import art_film,day_art,project_reader,projects,steward
+from . import art_film,day_art,program,project_reader,projects,steward
 projects.setup(store);app.include_router(projects.router)
 project_reader.setup(store);app.include_router(project_reader.router)
 art_film.setup(store);app.include_router(art_film.router)
 day_art.setup(store);app.include_router(day_art.router)
-steward.setup(store);app.include_router(steward.router)
+steward.setup(store);app.include_router(steward.router);app.include_router(program.router)
 yours.setup(store);app.include_router(yours.router)
+from . import atlas,board,contradict,copies,told,week
+board.setup(store)
+for part in (atlas,contradict,copies,told,week):part.setup(store);app.include_router(part.router)
 
 @app.get('/{path:path}',include_in_schema=False)
 async def client_route(path:str):

@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- The dog in the pictures of the README: four small scenes and the numbers. readme.mjs calls draw(seconds) for every picture.
+     cards.html?scene=source|agents|quiet|home|numbers&lang=en|tr -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Grotesk; font-weight: 400 900; src: url(../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+  @font-face { font-family: Grotesk; font-weight: 400 900; src: url(../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+  body { margin: 0; overflow: hidden; font-family: Grotesk; }
+  svg { display: block; }
+  text { font-family: Grotesk; }
+</style>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { CORAL, DEEP, GREEN, INK, NIGHT, PAPER, SKY, TAN, ease, head, line, part, sitting, wave } from '/src/lib/dog.js';
+  const asked = new URLSearchParams(location.search), scene = asked.get('scene') || 'source', language = asked.get('lang') || 'en';
+  const blink = (at, when) => 1 - Math.max(0, 1 - Math.abs(at - when) / .13);
+  const floor = (color) => `<rect x="0" y="392" width="720" height="88" fill="${color}"/>`;
+  const card = (x, y, turn, inside = '') => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-92" y="-58" width="184" height="116" rx="10" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>${inside}</g>`;
+  const quote = `<path fill="${GREEN}" d="M-72 -34h16v14c0 9-5 15-14 17v-7c4-2 6-4 6-8h-8zM-48 -34h16v14c0 9-5 15-14 17v-7c4-2 6-4 6-8h-8z"/><path ${line} stroke-width="6" d="M-20 -24H66M-70 12H66M-70 34H18"/>`;
+  const bubble = (x, y, w, h, color, lines, tail) => `<g transform="translate(${x} ${y})"><path fill="${color}" stroke="${INK}" stroke-width="5" stroke-linejoin="round" d="M14 0H${w - 14}A14 14 0 0 1 ${w} 14V${h - 14}A14 14 0 0 1 ${w - 14} ${h}H${tail + 34}L${tail} ${h + 24}L${tail + 6} ${h}H14A14 14 0 0 1 0 ${h - 14}V14A14 14 0 0 1 14 0Z"/>${lines}</g>`;
+
+  const SCENES = {
+    // It brings the card, and the card points at the message it came from.
+    source: { size: [720, 480], length: 4, draw: (at) => {
+      const lift = wave(at, 4) * 7, glow = .5 + .5 * wave(at, 2, -.25);
+      return `<rect width="720" height="480" fill="${CORAL}"/>${floor('#ec6767')}
+        ${[0, 1, 2].map((n) => bubble(54 + n % 2 * 40, 46 + n * 112, 220, 70, n === 1 ? '#fff' : '#ffc2c2', `<path ${line} stroke-width="6" opacity="${n === 1 ? 1 : .35}" d="M24 26H${n === 1 ? 190 : 160}M24 46H${n === 1 ? 140 : 110}"/>${n === 1 ? `<rect x="16" y="15" width="188" height="42" rx="8" fill="${GREEN}" opacity="${.18 + .22 * glow}"/>` : ''}`, 30)).join('')}
+        <path ${line} stroke-width="6" stroke-dasharray="2 15" stroke-dashoffset="${-at * 34}" d="M326 196C360 210 366 250 392 268"/>
+        <g transform="translate(408 62)">${sitting({ wag: wave(at, 1) * 10, look: [-3, 2], open: blink(at, 2.6), tongue: false })}</g>
+        ${card(492, 268 + lift * .5, -5 + lift * .25, quote)}
+        <path fill="#fff" stroke="${INK}" stroke-width="5" d="M418 ${300 + lift * .5}c-8-20 8-32 22-26 12 5 14 20 6 32zM566 ${296 + lift * .5}c10-18-4-32-18-28-13 4-17 18-10 31z"/>`;
+    } },
+    // Three agents on three desks; it carries the ball from one to the next.
+    agents: { size: [720, 480], length: 4.5, draw: (at) => {
+      const places = [[136, 196], [360, 128], [584, 196]], step = Math.floor(at / 1.5) % 3, q = part(at % 1.5, .25, 1.1);
+      const from = places[step], to = places[(step + 1) % 3], ball = [from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - Math.sin(Math.PI * q) * (step === 2 ? 30 : 46)];
+      const far = [(ball[0] - 360) / 230 * 4, (ball[1] - 250) / 170 * 4];
+      const desk = ([x, y], n, color) => { const has = n === step ? 1 - q : n === (step + 1) % 3 ? q : 0; return `<g transform="translate(${x} ${y})"><path fill="${INK}" d="M-14 44H14L22 72H-22Z"/><rect x="-78" y="-56" width="156" height="104" rx="12" fill="${INK}"/><rect x="-66" y="-44" width="132" height="80" rx="5" fill="${has > .5 ? color : '#29463a'}"/>
+        <path ${line} style="stroke:${has > .5 ? INK : '#5c7a6d'}" stroke-width="6" d="${['M-44 -18L-28 -4L-44 10M-16 12H14', 'M-24 -20L-44 -4L-24 12M24 -20L44 -4L24 12M8 -24L-8 16', 'M-40 -20H30M-40 -4H44M-40 12H10'][n]}"/></g>`; };
+      return `<rect width="720" height="480" fill="${GREEN}"/>${floor(DEEP)}
+        ${desk(places[0], 0, TAN)}${desk(places[1], 1, '#fff')}${desk(places[2], 2, SKY)}
+        <g transform="translate(274 196) scale(.86)">${sitting({ wag: wave(at, .9) * 12, look: far, ears: Math.sin(Math.PI * q) * 4, tilt: far[0] * 1.1 })}</g>
+        <circle cx="${ball[0]}" cy="${ball[1] - 74}" r="17" fill="${CORAL}" stroke="${INK}" stroke-width="5"/>`;
+    } },
+    // Nothing to say: it sleeps in front of the closed drawers.
+    quiet: { size: [720, 480], length: 4, draw: (at) => {
+      const breath = wave(at, 4);
+      const drawers = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const x = 64 + n % 4 * 150, y = 52 + Math.floor(n / 4) * 108; return `<rect x="${x}" y="${y}" width="138" height="96" rx="8" fill="#2c5266" stroke="${INK}" stroke-width="5"/><rect x="${x + 42}" y="${y + 20}" width="54" height="22" rx="4" fill="${PAPER}"/><path ${line} style="stroke:${TAN}" stroke-width="7" d="M${x + 52} ${y + 64}H${x + 86}"/>`; }).join('');
+      const z = (n) => { const q = (at / 4 + n / 3) % 1; return `<text x="${398 + q * 66 + Math.sin(q * 9) * 8}" y="${300 - q * 128}" font-size="${26 + q * 30}" font-weight="850" fill="#fff" opacity="${Math.sin(Math.PI * q)}">z</text>`; };
+      return `<rect width="720" height="480" fill="${NIGHT}"/>${floor('#122a37')}<rect x="44" y="34" width="632" height="250" rx="14" fill="#224454"/>${drawers}
+        <ellipse cx="366" cy="420" rx="262" ry="34" fill="${GREEN}"/><ellipse cx="366" cy="414" rx="236" ry="25" fill="${DEEP}"/>
+        <g transform="translate(0 ${-breath * 3})"><path fill="${INK}" d="M298 420C296 352 352 ${318 - breath * 5} 440 ${322 - breath * 5}C530 326 580 366 580 404C580 416 572 420 560 420Z"/></g>
+        <path fill="${INK}" d="M548 420C600 424 628 404 622 372C619 360 607 362 606 374C604 390 588 396 560 390Z"/><path fill="#fff" d="M622 380C622 360 607 360 606 374C605 382 602 387 597 390C608 394 619 390 622 380Z"/>
+        <path fill="${INK}" d="M440 420c0-30 30-44 58-38s42 22 42 38z"/><path fill="#fff" d="M424 420c0-15 12-22 28-22s30 7 30 22z"/>
+        <g transform="translate(182 ${238 - breath * 2}) rotate(-7 100 120)">${head({ open: 0, tongue: false, ears: -3 })}</g>
+        <path fill="#fff" d="M196 422c0-16 14-24 32-24s34 8 34 24zM292 422c0-16 14-24 32-24s34 8 34 24z"/>${z(0)}${z(1)}${z(2)}`;
+    } },
+    // Everything stays in the house, and it sits at the door.
+    home: { size: [720, 480], length: 4, draw: (at) => {
+      const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="#fff" d="M0 40C-26 40-28 8-2 8C2-18 42-20 50 2C74-6 92 14 82 34C80 38 76 40 70 40Z"/>`;
+      return `<rect width="720" height="480" fill="${SKY}"/>${cloud(66 + wave(at, 4) * 8, 54, 1)}${cloud(574 - wave(at, 4) * 8, 92, .9)}${floor(GREEN)}
+        <path fill="${INK}" d="M360 18L644 214H596V396H124V214H76Z"/><path fill="${CORAL}" d="M360 44L596 206H124Z"/><rect x="140" y="206" width="440" height="190" fill="${PAPER}"/>
+        ${[168, 462].map((x, n) => `<rect x="${x}" y="244" width="90" height="102" rx="6" fill="${INK}"/><rect x="${x + 9}" y="253" width="72" height="84" fill="${TAN}"/>${[0, 1, 2].map((i) => `<rect x="${x + 16 + i * 21}" y="${275 + (i + n) % 2 * 8}" width="16" height="${60 - (i + n) % 2 * 8}" fill="${[GREEN, CORAL, NIGHT][(i + n) % 3]}"/>`).join('')}`).join('')}
+        <path fill="${DEEP}" stroke="${INK}" stroke-width="7" d="M278 396V268C278 226 312 200 360 200S442 226 442 268V396Z"/>
+        <g transform="translate(262 130) scale(.98)">${sitting({ wag: wave(at, 1) * 9, look: [wave(at, 4) * 4, 0], open: blink(at, 1.9), tilt: wave(at, 4) * 2, ears: Math.max(0, wave(at, 2)) * 3 })}</g>`;
+    } },
+    // What was measured; readme.mjs makes one picture of it for each language.
+    numbers: { size: [1280, 400], length: 0, draw: () => {
+      const said = NUMBERS[language];
+      return `<rect width="1280" height="400" fill="${INK}"/>${said.map(([big, name, under], n) => `<g transform="translate(${64 + n * 300} 0)"><text y="176" font-size="98" font-weight="850" letter-spacing="-4" fill="${TAN}">${big}</text><text y="234" font-size="27" font-weight="750" fill="#fff">${name[0]}<tspan x="0" dy="33">${name[1]}</tspan></text><text y="312" font-size="21" fill="#9db3a7">${under[0]}<tspan x="0" dy="28">${under[1]}</tspan></text></g>`).join('')}
+        <rect x="960" width="320" height="400" fill="${GREEN}"/><g transform="translate(1014 62) scale(1.06)">${sitting({ look: [-4, 1], tilt: -5 })}</g>`;
+    } },
+  };
+  const NUMBERS = {
+    en: [['80%', ['the right record is', 'among the first three'], ['79% by words alone,', 'without the small model']], ['94%', ['says nothing when', 'nothing fits'], ['75 of 80 messages that', 'needed no memory']], ['47 ms', ['to look through', 'the memory'], ['732 records, on the', 'processor, no cloud']]],
+    tr: [['%80', ['doğru kayıt', 'ilk üçün içinde'], ['Modelsiz, yalnız', 'kelimelerle %79']], ['%94', ['uyan kayıt yoksa', 'araya girmiyor'], ['Hafıza gerektirmeyen', '80 mesajın 75’inde']], ['47 ms', ['hafızaya bakması', 'bu kadar sürüyor'], ['732 kayıt, işlemcide,', 'bulut yok']]],
+  };
+  const made = SCENES[scene], stage = document.getElementById('stage');
+  stage.setAttribute('width', made.size[0]); stage.setAttribute('height', made.size[1]);
+  window.LENGTH = made.length || .05;
+  window.draw = (seconds) => { stage.innerHTML = made.draw(seconds); };
+  draw(0);
+</script>
