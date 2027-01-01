@@ -447,16 +447,16 @@ If Chrome, Edge, Brave or Chromium is there, Recollie films each drawing once, s
 
 ### What works in which agent
 
-| | Agent | Conversations are read | Gets an answer when it asks | Memory comes by itself | Tried |
-|---|---|---|---|---|---|
-| <img src="assets/agents/claude.svg" width="22" alt=""> | Claude Code | yes | yes | yes | in real use |
-| <img src="assets/agents/codex.svg" width="22" alt=""> | Codex, app and command line | yes | yes | yes, once you approve it with `/hooks` | hook only in tests |
-| <img src="assets/agents/cursor.svg" width="22" alt=""> | Cursor | yes | yes | yes | hook only in tests |
-| <img src="assets/agents/copilot.svg" width="22" alt=""> | Copilot, VS Code and command line | yes | yes | yes | hook only in tests |
-| <img src="assets/agents/antigravity.svg" width="22" alt=""> | Antigravity and Gemini CLI | yes | yes | yes | hook only in tests |
-| <img src="assets/agents/hermes.svg" width="22" alt=""> | Hermes | yes | yes | yes, once you approve it; if you have hooks of your own, they stay and ours is left out | hook only in tests |
-| <img src="assets/agents/opencode.svg" width="22" alt=""> | OpenCode | yes | yes | in version 1 yes, in version 2 no | plugin only in tests |
-| <img src="assets/agents/ollama.svg" width="22" alt=""> | Ollama | yes | through [Recollie's own chat](#talk-to-a-local-model) | no | |
+| Agent | Conversations are read | Gets an answer when it asks | Memory comes by itself | Tried |
+|---|---|---|---|---|
+| <img src="assets/readme/agent-claude.svg" width="26" align="top" alt="">&nbsp; Claude Code | yes | yes | yes | in real use |
+| <img src="assets/readme/agent-codex.svg" width="26" align="top" alt="">&nbsp; Codex, app and command line | yes | yes | yes, once you approve it with `/hooks` | hook only in tests |
+| <img src="assets/readme/agent-cursor.svg" width="26" align="top" alt="">&nbsp; Cursor | yes | yes | yes | hook only in tests |
+| <img src="assets/readme/agent-copilot.svg" width="26" align="top" alt="">&nbsp; Copilot, VS Code and command line | yes | yes | yes | hook only in tests |
+| <img src="assets/readme/agent-antigravity.svg" width="26" align="top" alt="">&nbsp; Antigravity and Gemini CLI | yes | yes | yes | hook only in tests |
+| <img src="assets/readme/agent-hermes.svg" width="26" align="top" alt="">&nbsp; Hermes | yes | yes | yes, once you approve it; if you have hooks of your own, they stay and ours is left out | hook only in tests |
+| <img src="assets/readme/agent-opencode.svg" width="26" align="top" alt="">&nbsp; OpenCode | yes | yes | yes, in version 1; OpenCode 2 has no documented way for it yet | plugin only in tests |
+| <img src="assets/readme/agent-ollama.svg" width="26" align="top" alt="">&nbsp; Ollama | yes | through [Recollie's own chat](#talk-to-a-local-model) | yes, in Recollie's own chat; not in the app of Ollama | |
 
 What was not tried was written after the documents of each agent. If one does not work for you, please [report it](https://github.com/alakyahya/recollie/issues). **Settings → Bring the memory by itself** turns all of them off.
 

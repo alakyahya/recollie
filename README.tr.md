@@ -449,16 +449,16 @@ Bilgisayarında Chrome, Edge, Brave ya da Chromium varsa her çizim bir kez film
 
 ### Hangi ajanda ne çalışıyor
 
-| | Ajan | Konuşmaları okunur | Sorunca cevap alır | Kendiliğinden gelir | Denendi mi |
-|---|---|---|---|---|---|
-| <img src="assets/agents/claude.svg" width="22" alt=""> | Claude Code | evet | evet | evet | gerçek kullanımda |
-| <img src="assets/agents/codex.svg" width="22" alt=""> | Codex, uygulama ve komut satırı | evet | evet | evet, `/hooks` ile onaylayınca | kanca yalnız testlerde |
-| <img src="assets/agents/cursor.svg" width="22" alt=""> | Cursor | evet | evet | evet | kanca yalnız testlerde |
-| <img src="assets/agents/copilot.svg" width="22" alt=""> | Copilot, VS Code ve komut satırı | evet | evet | evet | kanca yalnız testlerde |
-| <img src="assets/agents/antigravity.svg" width="22" alt=""> | Antigravity ve Gemini CLI | evet | evet | evet | kanca yalnız testlerde |
-| <img src="assets/agents/hermes.svg" width="22" alt=""> | Hermes | evet | evet | evet, onaylayınca; kendi kancaların varsa onlar kalır, bizimki eklenmez | kanca yalnız testlerde |
-| <img src="assets/agents/opencode.svg" width="22" alt=""> | OpenCode | evet | evet | 1. sürümde evet, 2. sürümde hayır | eklenti yalnız testlerde |
-| <img src="assets/agents/ollama.svg" width="22" alt=""> | Ollama | evet | [Recollie'nin kendi sohbetinde](#yerel-modelle-konuşmak) | hayır | |
+| Ajan | Konuşmaları okunur | Sorunca cevap alır | Kendiliğinden gelir | Denendi mi |
+|---|---|---|---|---|
+| <img src="assets/readme/agent-claude.svg" width="26" align="top" alt="">&nbsp; Claude Code | evet | evet | evet | gerçek kullanımda |
+| <img src="assets/readme/agent-codex.svg" width="26" align="top" alt="">&nbsp; Codex, uygulama ve komut satırı | evet | evet | evet, `/hooks` ile onaylayınca | kanca yalnız testlerde |
+| <img src="assets/readme/agent-cursor.svg" width="26" align="top" alt="">&nbsp; Cursor | evet | evet | evet | kanca yalnız testlerde |
+| <img src="assets/readme/agent-copilot.svg" width="26" align="top" alt="">&nbsp; Copilot, VS Code ve komut satırı | evet | evet | evet | kanca yalnız testlerde |
+| <img src="assets/readme/agent-antigravity.svg" width="26" align="top" alt="">&nbsp; Antigravity ve Gemini CLI | evet | evet | evet | kanca yalnız testlerde |
+| <img src="assets/readme/agent-hermes.svg" width="26" align="top" alt="">&nbsp; Hermes | evet | evet | evet, onaylayınca; kendi kancaların varsa onlar kalır, bizimki eklenmez | kanca yalnız testlerde |
+| <img src="assets/readme/agent-opencode.svg" width="26" align="top" alt="">&nbsp; OpenCode | evet | evet | evet, 1. sürümde; OpenCode 2'de bunun belgelenmiş bir yolu henüz yok | eklenti yalnız testlerde |
+| <img src="assets/readme/agent-ollama.svg" width="26" align="top" alt="">&nbsp; Ollama | evet | [Recollie'nin kendi sohbetinde](#yerel-modelle-konuşmak) | evet, Recollie'nin kendi sohbetinde; Ollama'nın uygulamasında hayır | |
 
 Denenmemiş olanlar, ajanların kendi belgelerine göre yazıldı. Biri sende çalışmazsa [bildir](https://github.com/alakyahya/recollie/issues). Hepsi **Ayarlar → Hafıza kendiliğinden gelsin** ile kapanır.
 

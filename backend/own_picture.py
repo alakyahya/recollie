@@ -4,6 +4,7 @@ Only names and sizes are looked at, in the folders where the project is worked o
 """
 import os
 import re
+import tempfile
 import time
 import warnings
 from pathlib import Path
@@ -39,6 +40,9 @@ def home_of(folder):
     path = Path(folder)
     places = {os.path.normcase(str(p)) for p in (HOME, WORKSPACE, Path(path.anchor)) if p}
     parts = {plain(part) for part in path.parts}
+    thrown = Path(os.path.realpath(tempfile.gettempdir()))  # on a Mac its name says nothing, and it has two
+    if Path(os.path.realpath(path)).is_relative_to(thrown):
+        return False
     return path.is_dir() and os.path.normcase(str(path)) not in places and not parts & {'temp', 'tmp', 'scratchpad', 'scratch workspaces', 'downloads', 'appdata'}
 
 
