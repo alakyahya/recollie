@@ -14,6 +14,7 @@
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/static/v1?label=sistem&message=Windows%20%C2%B7%20macOS%20%C2%B7%20Linux&style=flat-square&labelColor=10201a&color=12b76a">
   <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/static/v1?label=lisans&message=MIT&style=flat-square&labelColor=10201a&color=12b76a"></a>
   <a href="https://glama.ai/mcp/servers/alakyahya/recollie"><img alt="Glama’da Recollie" src="https://glama.ai/mcp/servers/alakyahya/recollie/badges/score.svg"></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-alakyahya-recollie-d046f7fb"><img src="https://mcp-index.tensorblock.co/v1/servers/github-alakyahya-recollie-d046f7fb/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode, Hermes ve Ollama için ortak, yerel hafıza.</p>

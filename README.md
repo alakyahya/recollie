@@ -14,6 +14,7 @@
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/static/v1?label=runs%20on&message=Windows%20%C2%B7%20macOS%20%C2%B7%20Linux&style=flat-square&labelColor=10201a&color=12b76a">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/static/v1?label=license&message=MIT&style=flat-square&labelColor=10201a&color=12b76a"></a>
   <a href="https://glama.ai/mcp/servers/alakyahya/recollie"><img alt="Recollie on Glama" src="https://glama.ai/mcp/servers/alakyahya/recollie/badges/score.svg"></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-alakyahya-recollie-d046f7fb"><img src="https://mcp-index.tensorblock.co/v1/servers/github-alakyahya-recollie-d046f7fb/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">Shared, local memory for Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode, Hermes and Ollama.</p>
