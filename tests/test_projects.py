@@ -2,7 +2,7 @@
 import re
 import tempfile
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -377,7 +377,7 @@ class ProjectTests(unittest.TestCase):
         # The user rewrites the purpose; the work goes on.
         note = self.card('Oyun')
         self.store.put_note({'id': note['id'], 'properties': {**note['properties'], 'purpose': 'Benim tanımım.'}}, expected=note['revision'], actor='user')
-        self.store.capture(conversation('Codex', 'b', [turn('user', 'Oyun devam', '2027-01-01T00:00:00Z')], 'b.jsonl', cwd=str(links.HOME)))
+        self.store.capture(conversation('Codex', 'b', [turn('user', 'Oyun devam', (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat())], 'b.jsonl', cwd=str(links.HOME)))
         self.store.db.execute("update conversation_links set project='Oyun',rule='claude' where session_id='b'")
         links.settle(self.store)
         second = {'purpose': 'Başka amaç.', 'next_step': 'Menüyü bitir.', 'state': 'active'}
