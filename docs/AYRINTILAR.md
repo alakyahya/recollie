@@ -1,6 +1,6 @@
 # Recollie: ayrıntılar
 
-Kurulum ve kısa tanıtım [README.md](../README.md) dosyasında.
+Kurulum ve kısa tanıtım [README.tr.md](../README.tr.md) dosyasında.
 
 ## Başlatma ve durdurma
 

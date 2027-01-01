@@ -1,173 +1,173 @@
 <p align="center">
-  <a href="https://alakyahya.github.io/recollie/tr/"><img src="assets/readme/banner.tr.gif" width="100%" alt="Recollie. Claude Code’a söyle, Codex bilsin. Bütün ajanlarına tek sadık dost."></a>
+  <a href="https://alakyahya.github.io/recollie/?lang=en"><img src="assets/readme/banner.gif" width="100%" alt="Recollie. Tell Claude Code, Codex knows. One good dog for all your agents."></a>
 </p>
 
 <h3 align="center">
-  <a href="https://alakyahya.github.io/recollie/tr/">Örneği dene</a> &nbsp;·&nbsp;
-  <a href="#kurulum">Kur</a> &nbsp;·&nbsp;
-  <a href="https://github.com/alakyahya/recollie/releases/latest">İndir</a> &nbsp;·&nbsp;
-  <a href="README.en.md">English</a>
+  <a href="https://alakyahya.github.io/recollie/?lang=en">Try the example</a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="https://github.com/alakyahya/recollie/releases/latest">Download</a> &nbsp;·&nbsp;
+  <a href="README.tr.md">Türkçe</a>
 </h3>
 
 <p align="center">
-  <a href="https://github.com/alakyahya/recollie/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/alakyahya/recollie?label=s%C3%BCr%C3%BCm&style=flat-square&labelColor=10201a&color=12b76a"></a>
-  <img alt="Windows, macOS, Linux" src="https://img.shields.io/static/v1?label=sistem&message=Windows%20%C2%B7%20macOS%20%C2%B7%20Linux&style=flat-square&labelColor=10201a&color=12b76a">
-  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/static/v1?label=lisans&message=MIT&style=flat-square&labelColor=10201a&color=12b76a"></a>
+  <a href="https://github.com/alakyahya/recollie/releases/latest"><img alt="Newest release" src="https://img.shields.io/github/v/release/alakyahya/recollie?label=release&style=flat-square&labelColor=10201a&color=12b76a"></a>
+  <img alt="Windows, macOS, Linux" src="https://img.shields.io/static/v1?label=runs%20on&message=Windows%20%C2%B7%20macOS%20%C2%B7%20Linux&style=flat-square&labelColor=10201a&color=12b76a">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/static/v1?label=license&message=MIT&style=flat-square&labelColor=10201a&color=12b76a"></a>
 </p>
 
-<p align="center">Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode, Hermes ve Ollama için ortak, yerel hafıza.</p>
+<p align="center">Shared, local memory for Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode, Hermes and Ollama.</p>
 
 ---
 
-Bir kararını Claude Code'a anlatırsın, bir saat sonra Codex aynı şeyi yeniden sorar. Recollie bunu çözer.
+You explain a decision to Claude Code. An hour later Codex asks you about it again. Recollie fixes that.
 
-Ajanlarının bilgisayarında zaten tuttuğu konuşma geçmişini okur; kalıcı kararları, kuralları ve tercihleri ayıklar, işe hangi ajan başlarsa ona ilgili olanları verir. Her kayıt, çıktığı mesaja bağlıdır.
+It reads the conversation history your agents already keep on your computer, picks out the decisions, rules and preferences that last, and hands the relevant ones to whichever agent starts working next. Every record points back to the message it came from.
 
-Sana da bir yer açar: ajanlara söylediğin her şeyin aranabilir arşivi, her proje için bir pano ve her günü kendi çizimiyle duran bir takvim.
+It is also a place for you: a searchable archive of everything you said to any agent, a board for each project, and a calendar in which every day gets its own drawing.
 
-## Nasıl görünür
+## See it
 
-**Her ajanın gözünden bak.** Codex'e ne verildi, Claude neyi henüz bilmiyor, bu kayıt hangi mesajdan çıktı? Yanlış olanı düzelt ya da hepsine birden bir şey öğret.
+**Look through the eyes of each agent.** What was Codex given, what does Claude not know yet, and which message did it come from? Correct what is wrong, or teach all of them something at once.
 
-<p align="center"><img src="assets/readme/memory.tr.gif" width="100%" alt="Hafıza sayfası: Codex ve Claude seçilince her birine ne verildiği görünüyor, kayıt çıktığı cümleyle açılıyor"></p>
+<p align="center"><img src="assets/readme/memory.gif" width="100%" alt="The memory page: choosing Codex and then Claude shows what each of them was given; a record opens with the sentence it came from"></p>
 
-**Yeniden bul.** Hangi ajana söylemiş olursan ol, tek arama kararlara, konuşmalara, projelere, işlere ve dosyalara bakar.
+**Find it again.** One search goes through decisions, conversations, projects, tasks and files, whichever agent you said it to.
 
-<p align="center"><img src="assets/readme/search.tr.gif" width="100%" alt="Bir kelime yazınca karar, konuşma, proje ve iş birlikte bulunuyor"></p>
+<p align="center"><img src="assets/readme/search.gif" width="100%" alt="Typing the word account finds the decision, the conversation, the project and the task"></p>
 
-**Her günün kendi çizimi olur.** Takvim o gün neyle uğraştığını ve bundan ne öğrenildiğini gösterir.
+**Every day gets its own drawing.** The calendar shows what you worked on and what was learned from it.
 
-<p align="center"><img src="assets/readme/history.tr.gif" width="100%" alt="Takvim: küçük çizimli günlere tıklanıyor, sonra biri açılıyor"></p>
+<p align="center"><img src="assets/readme/history.gif" width="100%" alt="The calendar: clicking on days with small drawings, then opening one of them"></p>
 
-<p align="center"><sub>Görüntülerdeki kişi ve projeler uydurmadır. <a href="https://alakyahya.github.io/recollie/tr/">Aynı örnekte sen de dolaşabilirsin</a>; kurulum gerekmez.</sub></p>
+<p align="center"><sub>The person and the projects in these pictures are invented. <a href="https://alakyahya.github.io/recollie/?lang=en">Walk around in the same example</a>, nothing to install.</sub></p>
 
-## Ne yapar
+## What it does
 
-- **Tek hafıza, çok ajan.** Ajanlar [MCP](https://modelcontextprotocol.io) ile ya da küçük bir komutla bağlanır.
-- **Kısa cevaplar.** Bağlam varsayılan olarak yaklaşık 1.800 tahmini tokenı geçmez, ajanın penceresini doldurmaz.
-- **Ne demek istediğini anlar.** Bilgisayarındaki küçük bir modelle, “authorization” diye sorulunca kullanıcı yetkileri hakkındaki karar da bulunur. Ollama kullanıyorsan [açabilirsin](#anlamla-arama).
-- **Tahmin değil, kanıt.** Ajan, dayandığı mesajı birebir göstermeden kayıt yazamaz. Belirsiz olanlar incelemeyi bekler.
-- **Senin sözün geçer.** Bir betiğin, zamanlanmış bir işin ya da başka bir ajanın yazdığı şey senin kararın sayılmaz.
-- **Projelerini bulur.** Konuşmalar, yapıldıkları klasöre göre değil, ne hakkında olduklarına göre projelere ayrılır. Her projenin bir kapağı vardır: hazır olanı, kendi yazın, projeye özel bir çizim ya da kendi görselin veya GIF'in.
-- **Hangi ajan ne biliyor, görürsün.** Hafızaya tek bir ajanın gözünden bakar, yanlış olanı düzeltirsin.
-- **İstemediğin dışarıda kalır.** Bir proje, klasör ya da tek bir konuşma hiç okunmayabilir. Şifreler ve anahtarlar, sen aksini seçmedikçe kaydedilmeden önce çıkarılır.
-- **Seninle taşınır.** Şifreli tek bir yedek dosyası her şeyi başka bir bilgisayara götürür.
-- **Geri alınır.** Kendiliğinden verilen her karar görülebilir ve geri alınabilir.
-- **Senin dilin.** Arayüz Türkçe ve İngilizce gelir. Başka her dil tek bir dosyadır; ajanın kurulum sırasında yazabilir.
-- **Bağlamaz.** Kayıtlarını istediğin an, her projeye bir sayfa olacak şekilde Markdown olarak alabilirsin.
+- **One memory, many agents.** Agents connect over [MCP](https://modelcontextprotocol.io) or a small command line tool.
+- **Small answers.** By default a context answer stays within about 1,800 estimated tokens, so it does not flood the agent's window.
+- **Finds what you mean.** With a small model on your computer, a question about "authorization" also finds the decision about user rights. [Turn it on](#search-by-meaning) if you use Ollama.
+- **Evidence, not guesses.** An agent can only save a record by quoting the exact message behind it. Unclear ones wait for review.
+- **Your words count.** What a script, a scheduled job or another agent wrote is not treated as your decision.
+- **Finds your projects.** Conversations are sorted into projects by what they are about, not by the folder they happened in. Each has a cover: the usual one, your own words, a drawing made for it, or a picture or GIF of yours.
+- **Shows what each agent knows.** See the memory through the eyes of one agent, and correct what is wrong.
+- **Leaves out what you want.** A project, a folder or a single conversation can be kept out. Passwords and keys are cut out before anything is saved, unless you decide otherwise.
+- **Moves with you.** One encrypted backup file brings everything to another computer.
+- **Undo.** Whatever the automatic steps decide about your records can be reviewed and undone.
+- **Your language.** The interface comes in English and Turkish. Any other language is one file that your agent can write during the installation.
+- **No lock-in.** Take your records along as Markdown files, one page for each project.
 
-## Verin sende kalır
+## Your data stays with you
 
-Konuşmalar, kayıtlar ve dizinler bilgisayarındaki SQLite dosyalarında durur; servis yalnızca bu bilgisayardan gelen isteklere cevap verir.
+Conversations, records and indexes live in SQLite files on your computer, and the service only answers requests from that same computer.
 
-Üç arka plan işi isteğe bağlıdır: projelerini bulmak, kayıtları düzenlemek (Kâhya) ve günün çizimi. Her birini kimin yapacağını sen seçersin; konuşmalarından alıntılar yalnızca seçtiğine gider:
+Three kinds of background work are optional: finding your projects, keeping the records in order, and the daily drawing. You choose who does each of them, and only the one you choose gets excerpts of your conversations for it:
 
-| Kim | Nasıl ulaşılır | Sözlerin nereye gider |
+| Who | How it is reached | Where your words go |
 |---|---|---|
-| Claude | Claude Code oturumun; ek seçenek olarak API anahtarı | Anthropic |
-| Codex | Codex oturumun | OpenAI |
-| Antigravity | Antigravity oturumun | Google |
-| Ollama | Bilgisayarındaki bir model | Hiçbir yere; bulut modellerinden birini seçmediğin sürece |
-| Hiç kimse | | Hafıza bunlar olmadan da çalışır |
+| Claude | Your Claude Code session, or an API key as an extra | Anthropic |
+| Codex | Your Codex session | OpenAI |
+| Antigravity | Your Antigravity session | Google |
+| Ollama | A model on your computer | Nowhere, unless you pick one of its cloud models |
+| Nobody | | The memory works without this |
 
-Seçtiğine ulaşılamazsa iş bekler, yerine başkası geçmez. Seçimini **Ayarlar** bölümünden istediğin an değiştirebilirsin. Küçük yerel modeller daha zayıf ayıklar, çizimi ise pek beceremez.
+When the one you chose cannot be reached, the work waits. Nobody else steps in. Change your mind at any time under **Settings**. Small local models sort less well and can hardly draw.
 
-## Kurulum
+## Install
 
-64 bit Windows 10 ya da 11, macOS veya Linux yeter; Python, Node ve yönetici izni gerekmez. Recollie Windows'ta geliştirildi ve kullanılıyor. macOS ve Linux desteği yeni, henüz çok bilgisayarda denenmedi; çalışmayan bir şey görürsen [bildir](https://github.com/alakyahya/recollie/issues).
+You need Windows 10 or 11, macOS or Linux, all 64-bit. You do not need Python, Node or administrator rights. Recollie is made and used on Windows; the macOS and Linux parts are new and have not been tried on many computers, so please [report](https://github.com/alakyahya/recollie/issues) what does not work.
 
-**Ajanına kurdur.** Claude Code, Codex ya da komut çalıştırabilen başka bir ajana şunu yaz:
+**Let your agent do it.** Say this to Claude Code, Codex or any agent that can run commands:
 
 ```text
-https://github.com/alakyahya/recollie/blob/main/AGENT-INSTALL.md dosyasını oku ve Recollie'yi bu bilgisayara kur.
+Read https://github.com/alakyahya/recollie/blob/main/AGENT-INSTALL.md and install Recollie on this computer.
 ```
 
-Bilgisayarında ne olduğuna bakar, bulduklarını sayar; hangi ajanların bağlanacağını, şifre ve anahtarların saklanıp saklanmayacağını ve arka plan işlerini kimin yapacağını sorar. Dilin yoksa önce arayüzü çevirir. Seçtiğin program kurulu değilse kurmayı önerir ve giriş ekranını açar.
+It looks at what is on your computer, tells you what it found, and asks which agents to connect, whether passwords and keys may be kept, and who should do the background work. If your language is missing, it translates the interface first. If a program you chose is missing, it offers to install it and opens the sign-in.
 
-**Ya da tek komut.** Aynı soruları terminalde cevaplarsın. Windows'ta PowerShell'e yapıştır:
+**Or one command.** Answer the same questions in the terminal. On Windows, in PowerShell:
 
 ```powershell
 irm https://github.com/alakyahya/recollie/releases/latest/download/install.ps1 | iex
 ```
 
-macOS ve Linux'ta:
+On macOS and Linux:
 
 ```sh
 curl -fsSL https://github.com/alakyahya/recollie/releases/latest/download/install.sh | sh
 ```
 
-**Ya da elle.** [Sürümler](https://github.com/alakyahya/recollie/releases) sayfasından `recollie.zip` dosyasını indir, aç ve `install.bat` dosyasına çift tıkla. macOS ve Linux'ta `recollie.tar.gz` dosyasını indirip `./install.sh` çalıştır.
+**Or by hand.** Download `recollie.zip` from the [releases](https://github.com/alakyahya/recollie/releases), unpack it and double-click `install.bat`. On macOS and Linux take `recollie.tar.gz` and run `./install.sh`.
 
-Her şey tek klasöre, kendi kullanıcı klasöründeki `Recollie` klasörüne kurulur. Çalışma klasörü seçmen gerekmez; konuşmalar, ajanlarının onları sakladığı yerde bulunur. Kurulum, seçtiğin ajanları bağlar, servisi açar ve çalıştığını denetler. Ajan ayarları değişmeden önce yedeklenir. İlk açılışta geçmişin okunur; bu birkaç dakika sürebilir.
+Everything goes into one folder, `Recollie` in your home folder. You do not have to choose a folder for your work: conversations are found where your agents keep them. The installer connects the agents you name, starts the service and checks that it works. Agent settings are backed up before they change. The first run reads your existing history, which can take a few minutes.
 
-| Ne istiyorsun | Nasıl |
+| You want to | Do this |
 |---|---|
-| Açmak | Başlat menüsünde ya da programlarının arasında **Recollie** ya da <http://127.0.0.1:8790> |
-| Güncellemek | Aynı komutu yeniden çalıştır. Kayıtlar, ayarlar ve bağlantılar kalır. |
-| Cevapları değiştirmek | **Ayarlar** ya da `install.bat` |
-| Her şeyi başka bilgisayara taşımak | **Ayarlar** içindeki şifreli yedek |
-| Dil eklemek | [docs/LANGUAGES.md](docs/LANGUAGES.md) |
-| Başlatmak, durdurmak | `start.bat`, `stop.bat`; macOS ve Linux'ta `./start.sh`, `./stop.sh` |
-| Çalışıyor mu diye bakmak | `.\.venv\Scripts\python.exe scripts\setup.py --check` |
-| Ajanları bağlamak, ayırmak | `.\.venv\Scripts\python.exe scripts\connect.py`, ayırmak için `--remove` |
-| Kaldırmak | `uninstall.bat` ya da `./uninstall.sh`. Klasörü sen silene kadar kayıtların durur. |
+| Open it | **Recollie** in the Start menu or among your programs, or <http://127.0.0.1:8790> |
+| Update | Run the same command again. Records, settings and connections stay. |
+| Change your answers | **Settings**, or `install.bat` |
+| Take everything to another computer | The encrypted backup in **Settings** |
+| Add a language | [docs/LANGUAGES.md](docs/LANGUAGES.md) |
+| Start, stop | `start.bat`, `stop.bat`; on macOS and Linux `./start.sh`, `./stop.sh` |
+| Check that it works | `.\.venv\Scripts\python.exe scripts\setup.py --check` |
+| Connect or disconnect agents | `.\.venv\Scripts\python.exe scripts\connect.py`, with `--remove` to disconnect |
+| Uninstall | `uninstall.bat`, or `./uninstall.sh`. Your records stay until you delete the folder. |
 
-Ollama konuşmaları da toplanır. Komut çalıştırabilen her ajan bağlam isteyebilir:
+Ollama conversations are collected too. Any other agent that can run a command can ask for context:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\memory_cli.py context --project "proje" "görev"
+.\.venv\Scripts\python.exe scripts\memory_cli.py context --project "project" "task"
 ```
 
-`--project` verilmezse sorunun içinde adı geçen proje kullanılır. Hiçbiri ya da birden fazlası geçiyorsa bütün projelere bakılır.
+Without `--project`, a project named in the question is used. If it names none, or more than one, all projects are searched.
 
-### Anlamla arama
+### Search by meaning
 
-Kayıtlar kelimeleriyle bulunur. Bilgisayarında [Ollama](https://ollama.com) çalışıyorsa anlamlarıyla da bulunabilir:
+Records are found by their words. If [Ollama](https://ollama.com) runs on your computer, they can be found by their meaning as well:
 
 ```sh
 ollama pull embeddinggemma
 ```
 
-Başka bir şey yapman gerekmez; Recollie modeli (yaklaşık 620 MB) kendisi fark eder. Model ekran kartını değil işlemciyi kullanır, kayıtların ve soruların bilgisayarından çıkmaz. Model yoksa arama kelimelerle sürer. Ollama kapalıyken Recollie'nin onu başlatmasını istersen `data/settings.json` dosyasına `"meaning": true` yaz; `false` anlamla aramayı kapatır.
+That is all; Recollie notices the model (about 620 MB) by itself. It runs on the processor, not on the graphics card, and your records and questions stay on your computer. Without it the search goes on by words. To have Recollie start Ollama when it is not running, write `"meaning": true` into `data/settings.json`; `false` turns the search by meaning off.
 
-### İndirdiğin dosyayı doğrulamak
+### Check a download
 
-Kurulum, indirdiği Recollie paketini açmadan önce SHA-256 özetiyle karşılaştırır. 3.1.0 sürümünden itibaren yayın dosyaları derlendikleri yerde imzalanır da. [GitHub komut satırıyla](https://cli.github.com) bir dosyanın gerçekten bu depodan çıktığını görebilirsin:
+The installers compare the download of Recollie with its SHA-256 sum before they unpack it. From version 3.1.0 on, the release files are also signed where they are built. With the [GitHub command line](https://cli.github.com) you can check that a file really comes from this repository:
 
 ```sh
 gh attestation verify recollie.zip --repo alakyahya/recollie
 ```
 
-### Ajanların araçları
+### Tools the agents get
 
-| Araç | Ne işe yarar |
+| Tool | Use |
 |---|---|
-| `memory_context` | Bir iş için ilgili kayıtlar |
-| `memory_session_open`, `memory_session_close` | Aynısı, bir oturuma bağlı ve açık işlerle birlikte |
-| `memory_note` | Kaynağıyla tek kayıt |
-| `memory_find_evidence` | Bir alıntının birebir geçtiği mesajı bulur |
-| `memory_record` | Kararı kanıtıyla kaydeder |
-| `memory_source` | Bir kaynağın çevresindeki birkaç mesaj |
-| `memory_history_search` | Eski konuşmalarda arama |
-| `memory_status`, `memory_refresh` | Toplayıcının durumu, ya da yeniden bakmasını istemek |
+| `memory_context` | Relevant records for a task |
+| `memory_session_open`, `memory_session_close` | The same, tied to a session, with open tasks |
+| `memory_note` | One record with its source |
+| `memory_find_evidence` | Find the exact message behind a quote |
+| `memory_record` | Save a decision with its evidence |
+| `memory_source` | A few messages around a source |
+| `memory_history_search` | Search old conversations |
+| `memory_status`, `memory_refresh` | Check the collector, or ask it to look again |
 
-## Nasıl çalışır
+## How it works
 
 ```text
-ajan geçmişleri  ->  toplayıcı  ->  arşiv ve arama dizini
+agent histories  ->  collector  ->  archive and search index
                                           |
-                                 mesajlarından çıkan adaylar
+                                 candidates found in your messages
                                           |
-                                 ayıklama, belirsizse senin incelemen
+                                 sorting, then your review if unclear
                                           |
-her ajan  <-  MCP ya da komut satırı  <-  onaylı kayıtlar
+any agent  <-  MCP or command line  <-  approved records
 ```
 
-Servis Python ile yazılı (FastAPI, tam metin aramalı SQLite). Arayüz React 19 kullanır, esbuild ile derlenir. Ayrıntılar: [docs/AYRINTILAR.md](docs/AYRINTILAR.md).
+The service is written in Python (FastAPI, SQLite with full-text search). The interface uses React 19 and is built with esbuild.
 
-## Geliştirme
+## Development
 
-Kaynak koddan kurulumda arayüz orada derlenir; bunun için [Node.js 20+](https://nodejs.org/) gerekir. Gerisini `install.bat` yapar.
+A git checkout builds the interface itself, so it needs [Node.js 20+](https://nodejs.org/). `install.bat` does the rest.
 
 ```powershell
 pnpm install
@@ -175,10 +175,10 @@ pnpm build
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t . -p "test_*.py"
 ```
 
-`python demo/make.py` uydurma bir hikâyeden `release/demo` içine örneği hazırlar, `node demo/readme.mjs` bu sayfadaki görüntüleri onun içinde çeker. `pnpm start` servisi açık pencerede çalıştırır. `python scripts/package.py` yayın arşivlerini ve özetlerini hazırlar, `sh tests/from_web.sh <klasör>` onları internetten indirilmiş gibi kurar.
+`python demo/make.py` makes the example in `release/demo` from an invented story, and `node demo/readme.mjs` films the pictures of this page in it. `pnpm start` runs the service in the current window. `python scripts/package.py` makes the release archives with their sums, and `sh tests/from_web.sh <folder>` installs them the way a download is installed.
 
-Recollie'nin 3. sürümden önceki adı GabiOS'tu. Eski kurulumun verileri yerinde kalır, `GABIOS_` değişkenleri çalışmaya devam eder. Obsidian için yazılan Markdown sayfalarının klasörü artık ne yazılır ne okunur; kayıtların kendisi veritabanındadır.
+Recollie was called GabiOS before version 3. An old install keeps its data, and its `GABIOS_` variables go on working. The folder with Markdown pages for Obsidian is no longer written or read; the records themselves are in the database.
 
-## Lisans
+## License
 
 [MIT](LICENSE)
