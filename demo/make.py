@@ -19,6 +19,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOUR = 17  # what the clock shows in the example
+# Who makes Recollie, for search engines and AI: nothing of this is seen on the page.
+MAKER = '<meta name="author" content="Yahya Alak">\n<link rel="author" href="https://gabibase.com/">\n<script type="application/ld+json">' + json.dumps({
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Recollie', 'url': 'https://github.com/alakyahya/recollie',
+    'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Windows, macOS, Linux', 'isAccessibleForFree': True, 'license': 'https://opensource.org/license/mit',
+    'author': {'@type': 'Person', '@id': 'https://gabibase.com/#yahya', 'name': 'Yahya Alak', 'url': 'https://gabibase.com/', 'sameAs': 'https://github.com/alakyahya'},
+}) + '</script>'
 
 
 def answers(app, home):
@@ -195,7 +201,7 @@ def make(language, target):
     html = re.sub(r'(<link rel="icon"[^>]*>\s*)<script>.*?</script>', lambda m: m[1] + '<script>' + page.stdout.strip() + '</script>', html, count=1, flags=re.S)
     about = {'en': 'Look around in Recollie with example data: one memory for all your AI agents, on your own computer.',
              'tr': 'Recollie’de örnek verilerle dolaş: bütün yapay zekâ ajanların için, kendi bilgisayarında tek hafıza.'}[language]
-    html = html.replace('"/assets/', '"assets/' if language == 'en' else '"../assets/').replace('<html lang="en">', f'<html lang="{language}">').replace('<title>Recollie</title>', f'<title>Recollie</title>\n<meta name="description" content="{about}">')
+    html = html.replace('"/assets/', '"assets/' if language == 'en' else '"../assets/').replace('<html lang="en">', f'<html lang="{language}">').replace('<title>Recollie</title>', f'<title>Recollie</title>\n<meta name="description" content="{about}">\n{MAKER}')
     (target / 'index.html').write_text(html, encoding='utf-8')
 
 
